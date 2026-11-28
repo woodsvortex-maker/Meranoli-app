@@ -47,7 +47,7 @@ public final class AuthActivity extends Activity {
     private TextView status;
     private EditText email, password;
     private CheckBox adult;
-    private Button action, signOut;
+    private Button action, signOut, deleteAccount;
     private String mode;
     private boolean working;
     private int dp(int n){return (int)(getResources().getDisplayMetrics().density*n+.5f);}
@@ -93,6 +93,7 @@ public final class AuthActivity extends Activity {
             });
         });
         Button profile=new Button(this);profile.setText("Open Beta profile setup");profile.setTextColor(WHITE);profile.setAllCaps(false);profile.setBackground(bg(0xff272421,24));space(root,12);root.addView(profile,new LinearLayout.LayoutParams(-1,dp(48)));profile.setOnClickListener(v->openProfile());
+        deleteAccount=new Button(this);deleteAccount.setText("Delete my Beta account");deleteAccount.setTextColor(WHITE);deleteAccount.setAllCaps(false);deleteAccount.setBackground(bg(0xff482d29,24));space(root,12);root.addView(deleteAccount,new LinearLayout.LayoutParams(-1,dp(48)));deleteAccount.setOnClickListener(v->confirmDelete(deleteAccount));
         signOut.setOnClickListener(v->signOut());
         action.setOnClickListener(v->{if(mode.equals("google"))google();else email();});
         setContentView(scroll);
@@ -133,6 +134,7 @@ public final class AuthActivity extends Activity {
                     status.setText("Please verify your email before using Beta.");
                     new AlertDialog.Builder(this).setTitle("Verify your email").setMessage("Open the verification link sent to your email. Need another email?")
                         .setNegativeButton("Not now",(d,w)->auth.signOut())
+                        .setNeutralButton("Delete Beta account",(d,w)->confirmDelete(deleteAccount))
                         .setPositiveButton("Resend",(d,w)->{busy(true);user.sendEmailVerification().addOnCompleteListener(this, sent->{auth.signOut();busy(false);status.setText(sent.isSuccessful()?"Verification email sent. Check your inbox.":"Could not send verification. Wait and try again.");});})
                         .setOnCancelListener(d->auth.signOut()).show();return;
                 }
@@ -166,6 +168,20 @@ public final class AuthActivity extends Activity {
         }catch(Exception ex){busy(false);status.setText("Google sign-in is unavailable on this device.");}
     }
     private void openProfile(){startActivity(new Intent(this,ProfileSetupActivity.class));}
+    private void confirmDelete(Button delete){
+        if(working)return;FirebaseUser user=auth.getCurrentUser();if(user==null){status.setText("Sign in to the Beta account you want to delete.");return;}
+        new AlertDialog.Builder(this).setTitle("Delete your Beta account?").setMessage("This removes your Beta sign-in, username and private profile photo, but a hashed security marker remains. It does not delete your original Meranoli account. You must have signed in recently.").setNegativeButton("Cancel",null).setPositiveButton("Delete Beta account",(d,w)->{
+            busy(true);delete.setEnabled(false);status.setText("Deleting Beta account…");
+            new FirebaseAccountDeletion().delete(err->{if(isFinishing()||isDestroyed())return;busy(false);delete.setEnabled(true);
+                if(err==null){status.setText("Your Beta account and profile data were deleted.");return;}
+                if("reauthentication_required".equals(err)||"authentication_required".equals(err)){status.setText("Sign out, sign back in to this Beta account, then retry deletion.");return;}
+                if("profile_deleted_reauthenticate".equals(err)){status.setText("Profile data was removed but the Beta sign-in account remains. Sign out, sign back in and retry deletion.");return;}
+                if("profile_deleted_retry".equals(err)){status.setText("Profile data was removed but the Beta sign-in account may remain. Check your connection and retry deletion.");return;}
+                if("rate_limited".equals(err)){status.setText("Too many requests. Wait and retry deletion.");return;}
+                status.setText("Deletion is incomplete or unconfirmed. Profile data may have been removed, but your sign-in account may remain. Sign in to the same Beta account and retry.");
+            });
+        }).show();
+    }
     private void signOut(){
         auth.signOut();if(password!=null)password.setText("");status.setText("Signed out of Meranoli Beta.");
         try{credentials.clearCredentialStateAsync(new ClearCredentialStateRequest(),null,mainExecutor,new CredentialManagerCallback<Void,ClearCredentialException>(){
