@@ -1,0 +1,164 @@
+package com.meranoli.beta;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import androidx.credentials.ClearCredentialStateRequest;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.ClearCredentialException;
+import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
+import java.util.concurrent.Executor;
+
+/** Temporary adult-only private testing screen. Not a production-ready signup system. */
+public final class AuthActivity extends Activity {
+    private static final int BG=0xff060706, WHITE=0xfff2f1ea, MUTED=0xffcdb49e;
+    private final Executor mainExecutor = command -> new Handler(Looper.getMainLooper()).post(command);
+    private final CancellationSignal googleCancellation = new CancellationSignal();
+    private FirebaseAuth auth;
+    private CredentialManager credentials;
+    private TextView status;
+    private EditText email, password;
+    private CheckBox adult;
+    private Button action, signOut;
+    private String mode;
+    private boolean working;
+    private int dp(int n){return (int)(getResources().getDisplayMetrics().density*n+.5f);}
+    private TextView label(String t,int size){TextView v=new TextView(this);v.setText(t);v.setTextColor(WHITE);v.setTextSize(size);return v;}
+    private GradientDrawable bg(int color,int r){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(r));return d;}
+    @Override public void onCreate(Bundle state){
+        super.onCreate(state);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
+        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        auth=FirebaseAuth.getInstance();credentials=CredentialManager.create(this);
+        FirebaseUser existing=auth.getCurrentUser();
+        if(existing!=null&&!existing.isEmailVerified())auth.signOut();
+        mode=getIntent().getStringExtra("mode");if(!"google".equals(mode)&&!"signup".equals(mode))mode="signin";
+        render();
+    }
+    private void render(){
+        ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);
+        scroll.setOnApplyWindowInsetsListener((view,insets)->{
+            view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+            return insets.consumeSystemWindowInsets();
+        });
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(24),dp(25),dp(24),dp(24));scroll.addView(root);
+        TextView back=label("‹  Back",17);back.setOnClickListener(v->finish());root.addView(back);space(root,28);
+        TextView title=label(mode.equals("signup")?"Sign up with email":mode.equals("google")?"Continue with Google":"Sign in with email",25);title.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));root.addView(title);space(root,12);
+        TextView info=label("Private Beta test for adults only. Your original Meranoli account is separate.",14);info.setTextColor(MUTED);root.addView(info);space(root,16);
+        status=label("",14);status.setTextColor(MUTED);root.addView(status);space(root,12);
+        if(!mode.equals("google")){
+            email=new EditText(this);email.setHint("Email");email.setSingleLine(true);email.setTextColor(WHITE);email.setHintTextColor(0xffb0a69e);email.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);root.addView(email);space(root,10);
+            password=new EditText(this);password.setHint("Password");password.setSingleLine(true);password.setSaveEnabled(false);password.setTextColor(WHITE);password.setHintTextColor(0xffb0a69e);password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);root.addView(password);space(root,16);
+        }
+        if(!mode.equals("signin")){
+            adult=new CheckBox(this);adult.setText("I am 18 or older and participating in a private Beta test.");adult.setTextColor(WHITE);root.addView(adult);space(root,12);
+        }
+        action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(BG);action.setAllCaps(false);action.setBackground(bg(MUTED,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
+        signOut=new Button(this);signOut.setText("Sign out of Beta");signOut.setTextColor(WHITE);signOut.setAllCaps(false);signOut.setBackground(bg(0xff272421,24));root.addView(signOut,new LinearLayout.LayoutParams(-1,dp(48)));
+        signOut.setOnClickListener(v->signOut());
+        action.setOnClickListener(v->{if(mode.equals("google"))google();else email();});
+        setContentView(scroll);
+        FirebaseUser current=auth.getCurrentUser();status.setText(current==null?"Not signed in.":"Signed in to the Beta project.");
+    }
+    private void space(LinearLayout l,int n){l.addView(new View(this),new LinearLayout.LayoutParams(1,dp(n)));}
+    private void busy(boolean b){working=b;action.setEnabled(!b);signOut.setEnabled(!b);}
+    private boolean adultConfirmed(){if(adult!=null&&adult.isChecked())return true;status.setText("For this private test, confirm that you are 18 or older.");return false;}
+    private String error(Exception e){
+        if(e instanceof FirebaseNetworkException)return "No connection. Check your internet and try again.";
+        if(e instanceof FirebaseAuthException){String code=((FirebaseAuthException)e).getErrorCode();
+            if("ERROR_ADMIN_RESTRICTED_OPERATION".equals(code))return "Account creation is disabled in Beta Firebase settings.";
+            if("ERROR_TOO_MANY_REQUESTS".equals(code))return "Too many attempts. Please wait and try again.";
+            if("ERROR_WEAK_PASSWORD".equals(code))return "That password does not meet the Firebase password policy.";
+            if("ERROR_OPERATION_NOT_ALLOWED".equals(code))return "This sign-in method is not enabled for Beta.";
+        }
+        return "Could not complete sign-in. Check your details and try again.";
+    }
+    private void email(){
+        if(working)return;
+        if(mode.equals("signup")&&!adultConfirmed())return;
+        String address=email.getText().toString().trim();String secret=password.getText().toString();
+        if(address.isEmpty()||secret.isEmpty()){status.setText("Enter your email and password.");return;}
+        if(mode.equals("signup")&&secret.length()<8){status.setText("Use a password of at least 8 characters.");return;}
+        busy(true);status.setText(mode.equals("signup")?"Creating your Beta account…":"Signing in…");
+        if(mode.equals("signup")){
+            auth.createUserWithEmailAndPassword(address,secret).addOnCompleteListener(this, task->{
+                password.setText("");
+                if(!task.isSuccessful()){busy(false);status.setText(error(task.getException()));return;}
+                FirebaseUser user=auth.getCurrentUser();if(user==null){busy(false);status.setText("Account created, but the verification email could not be sent. Try signing in.");return;}
+                user.sendEmailVerification().addOnCompleteListener(this, sent->{auth.signOut();busy(false);status.setText(sent.isSuccessful()?"Account created. Check your email for the verification link, then sign in.":"Account created, but verification email failed. Sign in to request another.");});
+            });
+        }else{
+            auth.signInWithEmailAndPassword(address,secret).addOnCompleteListener(this, task->{password.setText("");busy(false);
+                if(!task.isSuccessful()){status.setText(error(task.getException()));return;}
+                FirebaseUser user=auth.getCurrentUser();
+                if(user!=null&&!user.isEmailVerified()){
+                    status.setText("Please verify your email before using Beta.");
+                    new AlertDialog.Builder(this).setTitle("Verify your email").setMessage("Open the verification link sent to your email. Need another email?")
+                        .setNegativeButton("Not now",(d,w)->auth.signOut())
+                        .setPositiveButton("Resend",(d,w)->{busy(true);user.sendEmailVerification().addOnCompleteListener(this, sent->{auth.signOut();busy(false);status.setText(sent.isSuccessful()?"Verification email sent. Check your inbox.":"Could not send verification. Wait and try again.");});})
+                        .setOnCancelListener(d->auth.signOut()).show();return;
+                }
+                status.setText("Signed in to Meranoli Beta. Tap Back to return to the preview.");
+            });
+        }
+    }
+    private void google(){
+        if(working||!adultConfirmed())return;
+        new AlertDialog.Builder(this).setTitle("Continue with Google")
+            .setMessage("This private test is for adults. A first Google sign-in may create a new account in the Beta Firebase project.")
+            .setNegativeButton("Cancel",(d,w)->{})
+            .setPositiveButton("Continue",(d,w)->launchGoogle()).show();
+    }
+    private void launchGoogle(){
+        busy(true);status.setText("Opening Google sign-in…");
+        try{
+            GetSignInWithGoogleOption opt=new GetSignInWithGoogleOption.Builder(getString(R.string.default_web_client_id)).build();
+            GetCredentialRequest req=new GetCredentialRequest.Builder().addCredentialOption(opt).build();
+            credentials.getCredentialAsync(this,req,googleCancellation,mainExecutor,new CredentialManagerCallback<GetCredentialResponse,GetCredentialException>(){
+                @Override public void onResult(GetCredentialResponse result){
+                    try{
+                        Credential c=result.getCredential();
+                        if(!(c instanceof CustomCredential)||!GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())){busy(false);status.setText("Google returned an unsupported credential.");return;}
+                        GoogleIdTokenCredential token=GoogleIdTokenCredential.createFrom(((CustomCredential)c).getData());
+                        auth.signInWithCredential(GoogleAuthProvider.getCredential(token.getIdToken(),null)).addOnCompleteListener(AuthActivity.this,task->{busy(false);status.setText(task.isSuccessful()?"Signed in to Meranoli Beta. Tap Back to return to the preview.":error(task.getException()));});
+                    }catch(Exception ex){busy(false);status.setText("Google sign-in could not be completed. Please try again.");}
+                }
+                @Override public void onError(GetCredentialException e){busy(false);status.setText("Google sign-in was cancelled or unavailable. Please try again.");}
+            });
+        }catch(Exception ex){busy(false);status.setText("Google sign-in is unavailable on this device.");}
+    }
+    private void signOut(){
+        auth.signOut();if(password!=null)password.setText("");status.setText("Signed out of Meranoli Beta.");
+        try{credentials.clearCredentialStateAsync(new ClearCredentialStateRequest(),null,mainExecutor,new CredentialManagerCallback<Void,ClearCredentialException>(){
+            @Override public void onResult(Void unused){}
+            @Override public void onError(ClearCredentialException e){status.setText("Signed out of Firebase, but the device could not clear credential-provider state.");}
+        });}catch(Exception e){status.setText("Signed out of Firebase, but the device could not clear credential-provider state.");}
+    }
+    @Override protected void onDestroy(){googleCancellation.cancel();super.onDestroy();}
+}

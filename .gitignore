@@ -1,0 +1,32 @@
+# Build products and local tools
+.gradle/
+**/build/
+node_modules/
+__pycache__/
+*.py[cod]
+local.properties
+.DS_Store
+*.log
+
+# Private credentials and signing material — never commit these
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+**/service-account*.json
+**/service_account*.json
+**/*-firebase-adminsdk-*.json
+**/credentials.json
+**/secrets.json
+**/signing.properties
+**/keystore.properties
+
+# Outputs and archives belong in release storage, not the source tree
+*.apk
+*.aab
+*.zip

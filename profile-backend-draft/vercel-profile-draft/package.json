@@ -1,0 +1,1 @@
+{"name":"meranoli-beta-profile-api","private":true,"type":"module","engines":{"node":"20.x"},"dependencies":{"firebase-admin":"13.5.0","jpeg-js":"0.4.4"}}

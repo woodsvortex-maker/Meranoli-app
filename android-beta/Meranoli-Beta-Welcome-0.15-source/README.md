@@ -1,0 +1,31 @@
+> **Version 0.15:** Read [WELCOME-0.15.md](WELCOME-0.15.md) for the first-time welcome, current routing and testing limitations. Earlier flow notes are historical.
+
+> **Version 0.14:** Read [SIGNUP-0.14.md](SIGNUP-0.14.md) for current signup, splash and testing limitations. Earlier version notes below are historical.
+
+> **Version 0.13 update:** Read [SPLASH-0.13.md](SPLASH-0.13.md) for the current provisional splash and testing limitations. Older version details below are historical.
+
+> **Version 0.12 update:** Read [QUESTIONNAIRE-0.12.md](QUESTIONNAIRE-0.12.md) for current behavior. This v0.11 README is retained for history; its version and old questionnaire description are superseded.
+
+# Meranoli Beta 0.11 — screenshot-based Feed header (matching source)
+
+This is the complete source of the separate `com.meranoli.beta` preview, version code 11, Android 7+. It is not the original app and does not access its private data. It is signed with the same local debug key as previous Beta APKs and is intended to update the Beta app without uninstalling. Private keys are not included.
+
+## Opening the preview
+From Welcome, tap the visible **Explore Beta preview** button under the Meranoli logo. This new native button is intentionally overlaid on the artwork and does not alter the artwork file or the normal sign-in touch targets. You can still press and hold the logo for at least 0.7 seconds for the menu offering **Replay onboarding preview**. The button and its positioning have not been tested on a device. The system Back button returns from posts to profile, profile/Reels to Feed, and Feed to Welcome. Android's system navigation remains visible.
+
+## Included
+The Feed top navigation bar is directly cropped from the supplied screenshot, with the original Loop text removed and the Meranoli Beta wordmark inserted. The bar's original photo and icons are screenshot-based, not live profile or notifications. Its aspect ratio is maintained on normal screen widths; a minimum height can stretch it slightly on narrow displays. Transparent native touch targets are placed over Reels, Messages, Notifications and Profile. Reels and Profile navigate within the preview; messaging and notifications remain disconnected. Very narrow screens can have touch targets narrower than the 48dp accessibility recommendation. The original screenshot and optional regeneration scripts are in `design/`; regeneration needs Pillow, NumPy and OpenCV. The image contains sample photos from the user-provided screenshot; it isn't a real user profile.
+
+The Feed no longer has a duplicate bottom nav, and spacing around circles, headings and post cards has been adjusted. The original screenshot's heart, comment, share and Reels icons are extracted as transparent PNGs and reused; back, sound, profile and other controls without equivalents in the reference still use the prior vector drawings. The rest of the Feed is not a pixel-exact reproduction of the screenshot. Other screens retain their existing bottom navigation.
+
+A native Android **offline visual and navigation prototype**: Feed, Reels still preview, other-person profile, profile posts grid, and a shared comments bottom sheet reachable from Feed and Reels. Example photos are AI-generated placeholders, bundled and optimized in the APK, not user accounts. UI uses a shared palette and controls but approximates the supplied references rather than reproducing them pixel for pixel; the feed has a light background, while Reels and profiles are dark. A Follow pill uses a light outline. No fictitious post/follower counts are displayed. Buttons which depend on a service explain that they are not connected.
+
+**None of the social features are connected.** No real post creation, followers, reactions, comments, messaging, video playback, sound, notification delivery, profile editing or media upload. 'No comments yet' is a preview state, not a statement about real user data. The three bottom tabs and sample profile links navigate between mock screens; the comments input and reaction controls show explanations. Stories are examples, not live broadcasts. Images are sample images with generic labels, not real users.
+
+Questionnaire, loading animation and auth originate in 0.7. Original questionnaire wording is reference sample text; answer not stored or transmitted, loader is a simulation. Only the onboarding completion flag is stored locally. The old questionnaire and Welcome are image-based and not fully screen-reader/font-scale accessible. Social preview uses native controls, but its visual accuracy, screen reader behavior and small-screen layout have not been tested on devices. This build has not been installed or tested on a physical phone or emulator, including sign-in, touch, GIF rendering, system navigation, or social screens; signing and compilation do not prove runtime functionality.
+
+## Privacy / security
+Private adult testing only. Firebase authentication implementation is unchanged from 0.7 and accesses the separate Beta Firebase project. Existing original accounts are not linked and usernames are not reserved. A self-declared adult checkbox is not server-enforced age verification. Under-13 consent, 13–17 protections, account recovery and deletion UX, moderation, profile uploads, real messages and an independent security audit are incomplete. Enabled Firebase providers may allow direct account creation through public APIs: review Authentication Settings > User actions and server-side rules. A first Google sign-in may create a Beta account.
+
+## Build and test
+JDK 17, Android SDK platform 35 and build-tools 35.0.0 required; Gradle wrapper uses checksum-pinned Gradle 8.9, dependencies from Google/Maven. Set `ANDROID_HOME`; run `./gradlew :app:assembleDebug`. `bash tests/run-tests.sh` runs pure-Java questionnaire geometry tests; these do not test Android UI or device behavior. `sha256sum -c SHA256SUMS` verifies source. Use `apksigner verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk`. A matching signer is required to update the existing Beta and use the current Google OAuth registration. `app/google-services.json` is client Firebase configuration; no service-account credentials or signing key are shipped.
