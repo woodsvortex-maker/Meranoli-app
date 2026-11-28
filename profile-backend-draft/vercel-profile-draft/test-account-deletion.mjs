@@ -7,7 +7,7 @@ const verifyRecent=makeFirebaseAdminVerifier(auth,'meranoli-beta',300,()=>now*10
 const handler=createAccountDeletionHandler({verifyRecent,globalBudget:async()=>({status:'allowed'}),beginDeletion:async uid=>{calls.push(['db',uid]);return {status:'deletion_started'}},deleteAvatar:async key=>{calls.push(['storage',key]);if(failStorage)throw Error('failure')}});
 const req=(opts={})=>new Request('https://test.invalid/api/account',{method:'DELETE',headers:{authorization:'Bearer synthetic_valid_token'},...opts});
 let r=await handler(req());assert.equal(r.status,200);assert.deepEqual(await r.json(),{status:'profile_data_deleted'});assert.equal(calls[0][1],'synthetic-uid');assert.match(calls[1][1],/^[0-9a-f]{64}\/avatar\.jpg$/);
-calls=[];claims={...base,auth_time:now-301};r=await handler(req());assert.equal(r.status,403);assert.equal(calls.length,0);
+calls=[];r=await handler(req({body:''}));assert.equal(r.status,200);assert.equal(calls.length,2);calls=[];claims={...base,auth_time:now-301};r=await handler(req());assert.equal(r.status,403);assert.equal(calls.length,0);
 claims={...base,auth_time:now+31};r=await handler(req());assert.equal(r.status,403);assert.equal(calls.length,0);
 claims={...base,email_verified:false};r=await handler(req());assert.equal(r.status,401);assert.equal(calls.length,0);
 const allowUnverified=makeFirebaseAdminVerifier(auth,'meranoli-beta',300,()=>now*1000,false);assert.equal(await allowUnverified('synthetic_valid_token'),'synthetic-uid');
