@@ -96,7 +96,13 @@ public final class MainActivity extends Activity {
     if(IntroRoute.shouldShow(seen,legacyDone,signedIn)){
       if(!prefs.edit().putBoolean("intro_seen",true).commit())android.util.Log.w("MeranoliIntro","Could not persist intro state");
       show("introduction");
-    }else show("welcome");
+    }else{
+      show("welcome");
+      com.google.firebase.auth.FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
+      if(u!=null&&u.isEmailVerified()&&!getSharedPreferences("onboarding",MODE_PRIVATE).getBoolean("done_"+u.getUid(),false)){
+        Intent i=new Intent(this,AuthActivity.class);i.putExtra("mode","signin");i.putExtra("resume_onboarding",true);startActivity(i);
+      }
+    }
   }
   private void finishQuestion(){getPreferences(MODE_PRIVATE).edit().putBoolean("question_preview_done",true).apply();show("welcome");}
   private void startLoading(){show("loading");loadingStarted=SystemClock.uptimeMillis();handler.postDelayed(()->{if(!isFinishing()&&page.equals("loading"))finishQuestion();},reduceMotion?300:2500);}

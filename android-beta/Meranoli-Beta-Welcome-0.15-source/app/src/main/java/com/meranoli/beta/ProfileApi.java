@@ -22,7 +22,7 @@ final class ProfileApi {
     private final Transport transport;
     ProfileApi(){this(ProfileApi::sendHttps);}
     ProfileApi(Transport transport){this.transport=transport;}
-    static boolean validUsername(String name){return name!=null&&name.matches("[A-Za-z0-9_]{1,16}");}
+    static boolean validUsername(String name){return name!=null&&name.matches("[A-Za-z0-9_.]{1,30}");}
     Result execute(String token,String action,String username) throws Failure {
         if(token==null||!token.matches("[A-Za-z0-9_.-]{10,8192}"))throw new Failure("authentication_required");
         if(!Arrays.asList("own","availability","claim").contains(action))throw new Failure("invalid_request");

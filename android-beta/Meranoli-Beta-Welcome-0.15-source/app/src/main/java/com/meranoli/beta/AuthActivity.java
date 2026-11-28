@@ -61,6 +61,7 @@ public final class AuthActivity extends Activity {
         if(existing!=null&&!existing.isEmailVerified())auth.signOut();
         mode=getIntent().getStringExtra("mode");if(!"google".equals(mode)&&!"signup".equals(mode))mode="signin";
         render();
+        if(state==null&&getIntent().getBooleanExtra("resume_onboarding",false)){FirebaseUser current=auth.getCurrentUser();if(current!=null&&current.isEmailVerified())continueAfterSignIn();}
     }
     private void render(){
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);
@@ -84,6 +85,7 @@ public final class AuthActivity extends Activity {
         FirebaseUser signedIn=auth.getCurrentUser();
         if(signedIn!=null&&signedIn.isEmailVerified()){
             Button resume=new Button(this);resume.setText("Continue with signed-in Beta account");resume.setTextColor(WHITE);resume.setAllCaps(false);resume.setBackground(bg(0xff272421,24));root.addView(resume,new LinearLayout.LayoutParams(-1,dp(48)));space(root,12);resume.setOnClickListener(v->continueAfterSignIn());
+            space(root,12);Button replay=new Button(this);replay.setText("Review onboarding from attribution");replay.setTextColor(WHITE);replay.setAllCaps(false);replay.setBackground(bg(0xff272421,24));root.addView(replay,new LinearLayout.LayoutParams(-1,dp(48)));replay.setOnClickListener(v->startAttribution());
         }
         signOut=new Button(this);signOut.setText("Sign out of Beta");signOut.setTextColor(WHITE);signOut.setAllCaps(false);signOut.setBackground(bg(0xff272421,24));root.addView(signOut,new LinearLayout.LayoutParams(-1,dp(48)));
         space(root,12);
@@ -177,9 +179,10 @@ public final class AuthActivity extends Activity {
         if(getSharedPreferences("onboarding",MODE_PRIVATE).getBoolean("done_"+user.getUid(),false)){
             startActivity(new Intent(this,SocialPreviewActivity.class));
         }else{
-            Intent intent=new Intent(this,AttributionPreviewActivity.class);intent.putExtra("onboarding",true);startActivityForResult(intent,701);
+            startAttribution();
         }
     }
+    private void startAttribution(){Intent intent=new Intent(this,AttributionPreviewActivity.class);intent.putExtra("onboarding",true);startActivityForResult(intent,701);}
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);if(result!=RESULT_OK)return;
         FirebaseUser user=auth.getCurrentUser();if(user==null||!user.isEmailVerified())return;

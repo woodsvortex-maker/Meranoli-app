@@ -16,7 +16,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/** Interactive design preview only: not connected to authentication, storage or personalization. */
+/** Onboarding attribution screen; answers are stored locally per Beta account. */
 public final class AttributionPreviewActivity extends Activity {
  private static final int INK=0xff171715, CARD=0xfff6f3ee, MUTED=0xff797570;
  private int selected=-1;
@@ -30,14 +30,15 @@ public final class AttributionPreviewActivity extends Activity {
   super.onCreate(saved);getWindow().setStatusBarColor(Color.BLACK);getWindow().setNavigationBarColor(Color.BLACK);
   if(saved!=null){int choice=saved.getInt("choice",-1);if(AttributionChoice.isValid(choice))selected=choice;}
   FrameLayout root=new FrameLayout(this);
-  GradientDrawable background=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff10100e,0xffad7d56,0xff4a3023,0xff090908});root.setBackground(background);
+  root.setBackgroundColor(0xff090908);
+  try(java.io.InputStream in=getAssets().open("questionnaire_warm_bg.jpg")){android.graphics.drawable.BitmapDrawable bg=new android.graphics.drawable.BitmapDrawable(getResources(),in);bg.setGravity(Gravity.FILL);root.setBackground(bg);}catch(Exception ignored){}
   FrameLayout back=new FrameLayout(this);back.setBackground(rounded(0xffe1d9d0,28));FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,-1);bp.setMargins(dp(9),dp(28),dp(9),dp(22));root.addView(back,bp);
   FrameLayout sheet=new FrameLayout(this);sheet.setBackground(rounded(CARD,28));FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-1,-1);sp.setMargins(dp(14),dp(24),dp(14),dp(26));root.addView(sheet,sp);
   LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(24),dp(22),dp(24),dp(24));sheet.addView(body,new FrameLayout.LayoutParams(-1,-1));
   LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);body.addView(top,new LinearLayout.LayoutParams(-1,dp(48)));
   LinearLayout progress=new LinearLayout(this);progress.setGravity(Gravity.CENTER_VERTICAL);top.addView(progress,new LinearLayout.LayoutParams(0,dp(48),1));
   for(int i=0;i<6;i++){View bar=new View(this);bar.setBackground(rounded(i==0?INK:0xffd4cfca,4));LinearLayout.LayoutParams b=new LinearLayout.LayoutParams(dp(22),dp(4));b.rightMargin=dp(8);progress.addView(bar,b);}
-  Button close=new Button(this);close.setText("×");close.setTextSize(20);close.setTextColor(INK);close.setAllCaps(false);close.setBackgroundColor(Color.TRANSPARENT);close.setContentDescription("Close attribution preview");close.setOnClickListener(v->finish());top.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));
+  Button close=new Button(this);close.setText("×");close.setTextSize(20);close.setTextColor(INK);close.setAllCaps(false);close.setBackgroundColor(Color.TRANSPARENT);close.setContentDescription("Close attribution");close.setOnClickListener(v->finish());top.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));
   gap(body,14);TextView step=text("QUESTION 01",13,INK);step.setTypeface(Typeface.DEFAULT,Typeface.BOLD);body.addView(step);gap(body,16);
   TextView title=text("Where did you hear\nabout Meranoli?",24,INK);title.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));body.addView(title);gap(body,18);
   TextView helper=text("Select one",15,MUTED);body.addView(helper);gap(body,8);
