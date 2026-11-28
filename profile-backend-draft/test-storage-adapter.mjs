@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {makeStorageAdapter} from './storage-adapter.mjs';
+import {makeStorageAdapter,serverKeyHeaders} from './storage-adapter.mjs';
 const path='a'.repeat(64)+'/avatar.jpg',calls=[];
 let next;
 const fetchImpl=async(url,options)=>{calls.push({url,options});if(next instanceof Error)throw next;return next};
@@ -21,3 +21,9 @@ next=new Response('[]',{status:200});await a.deleteAvatar(path);assert.deepEqual
 await assert.rejects(a.getAvatar('../other.jpg'),/invalid_storage_path/);await assert.rejects(a.putAvatar(path,new Uint8Array()),/invalid_storage_body/);
 assert.throws(()=>makeStorageAdapter({url:'http://storage.example.test',key:'x'}),/invalid_storage_configuration/);
 console.log('Storage adapter mocked tests passed: exact missing-object mapping, failure isolation, bounds, UID-derived paths and upload/delete shape. Not deployed.');
+
+assert.deepEqual(serverKeyHeaders('sb_secret_test'),{apikey:'sb_secret_test'});
+assert.deepEqual(serverKeyHeaders('legacy.jwt.test'),{apikey:'legacy.jwt.test',Authorization:'Bearer legacy.jwt.test'});
+assert.throws(()=>serverKeyHeaders(''),/invalid_server_key/);
+assert.throws(()=>serverKeyHeaders('bad key'),/invalid_server_key/);
+console.log('New-format and legacy server-key header selection passed (mock only).');

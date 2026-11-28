@@ -7,9 +7,15 @@ async function boundedBody(response,max){
  const out=new Uint8Array(n);let at=0;for(const chunk of chunks){out.set(chunk,at);at+=chunk.length}return out;
 }
 function validPath(path){return typeof path==='string'&&/^[0-9a-f]{64}\/avatar\.jpg$/.test(path)}
+export function serverKeyHeaders(key){
+ if(typeof key!=='string'||!key||/\s/.test(key))throw Error('invalid_server_key');
+ return key.startsWith('sb_secret_')?{apikey:key}:{apikey:key,Authorization:`Bearer ${key}`};
+}
 export function makeStorageAdapter({url,key,fetchImpl=fetch}){
  const endpoint=new URL(url);if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash||!key)throw Error('invalid_storage_configuration');
- const root=endpoint.origin,headers={apikey:key,Authorization:`Bearer ${key}`};
+ // New-format secret keys belong only in apikey; legacy service-role JWTs also
+ // require a bearer header. Never log either form.
+ const root=endpoint.origin,headers=serverKeyHeaders(key);
  function assertPath(path){if(!validPath(path))throw Error('invalid_storage_path')}
  async function getAvatar(path){
   assertPath(path);
