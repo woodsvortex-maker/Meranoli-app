@@ -19,7 +19,7 @@ export function makeStorageAdapter({url,key,fetchImpl=fetch}){
  function assertPath(path){if(!validPath(path))throw Error('invalid_storage_path')}
  async function getAvatar(path){
   assertPath(path);
-  const r=await fetchImpl(`${root}/storage/v1/object/authenticated/${BUCKET}/${path}`,{headers,signal:AbortSignal.timeout(15000)});
+  const r=await fetchImpl(`${root}/storage/v1/object/authenticated/${BUCKET}/${path}`,{headers,redirect:'error',signal:AbortSignal.timeout(15000)});
   if(!r.ok){
    // Beta Storage currently returns HTTP 400 with this exact JSON body for a
    // missing object. Do not confuse an absent bucket/permission failure with
@@ -36,10 +36,10 @@ export function makeStorageAdapter({url,key,fetchImpl=fetch}){
  }
  async function putAvatar(path,bytes){
   assertPath(path);if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>MAX_BYTES)throw Error('invalid_storage_body');
-  const r=await fetchImpl(`${root}/storage/v1/object/${BUCKET}/${path}`,{method:'POST',headers:{...headers,'Content-Type':'image/jpeg','x-upsert':'true'},body:bytes,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('storage_failure');
+  const r=await fetchImpl(`${root}/storage/v1/object/${BUCKET}/${path}`,{method:'POST',redirect:'error',headers:{...headers,'Content-Type':'image/jpeg','x-upsert':'true'},body:bytes,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('storage_failure');
  }
  async function deleteAvatar(path){
-  assertPath(path);const r=await fetchImpl(`${root}/storage/v1/object/${BUCKET}`,{method:'DELETE',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[path]}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('storage_failure');
+  assertPath(path);const r=await fetchImpl(`${root}/storage/v1/object/${BUCKET}`,{method:'DELETE',redirect:'error',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[path]}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('storage_failure');
  }
  return {getAvatar,putAvatar,deleteAvatar};
 }

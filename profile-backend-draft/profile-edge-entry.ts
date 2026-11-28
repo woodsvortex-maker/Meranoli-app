@@ -16,7 +16,7 @@ const app=initializeApp({credential:cert(secret),projectId:'meranoli-beta'});
 const verify=makeFirebaseAdminVerifier(getAuth(app));
 const headers={'apikey':serviceRole,'Authorization':`Bearer ${serviceRole}`};
 async function rpc(fn:string,body:unknown){
- const res=await fetch(`${supabaseUrl}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+ const res=await fetch(`${supabaseUrl}/rest/v1/rpc/${fn}`,{method:'POST',redirect:'error',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
  if(!res.ok)throw Error('database failure');return await res.json();
 }
 const usernameAction=(uid:string,action:string,username:string|null)=>rpc('beta_username_action',{p_uid:uid,p_action:action,p_username:username});

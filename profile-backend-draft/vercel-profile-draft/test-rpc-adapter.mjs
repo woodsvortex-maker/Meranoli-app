@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {makeRpc} from './lib/rpc-adapter.mjs';
+let next=Response.json({status:'allowed'}),call;
+const rpc=makeRpc({url:'https://locbdzzjirwssokdebce.supabase.co',key:'sb_secret_fake',fetchImpl:async(u,o)=>{call={u,o};return next;}});
+assert.deepEqual(await rpc('beta_profile_consume_global_budget',{}),{status:'allowed'});
+assert.equal(call.o.redirect,'error');assert.equal(call.o.headers.apikey,'sb_secret_fake');assert.equal(call.o.headers.Authorization,undefined);
+await assert.rejects(()=>rpc('../other',{}),/invalid_rpc_request/);
+next=new Response('x'.repeat(8193),{status:200,headers:{'content-type':'application/json'}});await assert.rejects(()=>rpc('beta_username_action',{}),/oversized_rpc_response/);
+next=new Response('{}',{status:200,headers:{'content-type':'text/plain'}});await assert.rejects(()=>rpc('beta_username_action',{}),/database_failure/);
+next=Response.json([]);await assert.rejects(()=>rpc('beta_username_action',{}),/invalid_rpc_response/);
+next=Response.redirect('https://evil.example/');await assert.rejects(()=>rpc('beta_username_action',{}),/database_failure/);
+assert.throws(()=>makeRpc({url:'https://evil.example',key:'x'}),/invalid_rpc_configuration/);
+console.log('RPC adapter tests passed: fixed host/allowlist, no redirects, bounded JSON and key header. Mocked only.');

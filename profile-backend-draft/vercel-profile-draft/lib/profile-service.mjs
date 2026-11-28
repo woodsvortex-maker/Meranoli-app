@@ -9,7 +9,7 @@ async function bounded(req,max){
  try{while(true){const {done,value}=await r.read();if(done)break;n+=value.length;if(n>max){await r.cancel();throw Error('too_large');}chunks.push(value);}}finally{r.releaseLock();}
  const out=new Uint8Array(n);let off=0;for(const c of chunks){out.set(c,off);off+=c.length;}return out;
 }
-export function createProfileHandler({verify,globalBudget,usernameAction,avatarBudget,putAvatar,getAvatar,deleteAvatar,optimizer=optimizeAvatar}){
+export function createProfileHandler({verify,globalBudget,usernameAction,avatarBudget,putAvatar,getAvatar,deleteAvatar,optimizer=optimizeAvatar,allowAvatarUploads=false}){
  return async function(req){
   const path=new URL(req.url).pathname.split('/').filter(Boolean).pop();
   if(!['username','avatar'].includes(path))return json({error:'not_found'},404);
@@ -31,6 +31,8 @@ export function createProfileHandler({verify,globalBudget,usernameAction,avatarB
    return json(result,result.status==='invalid_username'?400:200);
   }
   if(path==='avatar'){
+   // Uploads must remain disabled until moderation and lifecycle controls are reviewed.
+   if(req.method==='POST'&&!allowAvatarUploads)return json({error:'uploads_unavailable'},503);
    if(req.method==='POST'&&(req.headers.get('content-type')||'').toLowerCase()!=='image/jpeg')return json({error:'invalid_content_type'},415);
    let profile;try{profile=await usernameAction(uid,'own',null);}catch{return json({error:'temporarily_unavailable'},503);}
    if(profile?.status==='rate_limited')return json({error:'rate_limited'},429);
