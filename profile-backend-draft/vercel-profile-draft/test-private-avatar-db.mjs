@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {makePrivateAvatarDb} from './lib/private-avatar-db.mjs';
+const uid='synthetic-user',key=createHash('sha256').update(uid).digest('hex')+'/avatar.jpg',jpg=new Uint8Array([255,216,255,217]);let calls=[];let result;
+const adapter=makePrivateAvatarDb(async(fn,args)=>{calls.push({fn,args});return result});
+result={status:'uploaded'};await adapter.putAvatar(key,jpg,uid);assert.equal(calls[0].args.p_uid,uid);assert.equal(calls[0].args.p_jpeg_base64,Buffer.from(jpg).toString('base64'));
+result={status:'ok',jpeg_base64:Buffer.from(jpg).toString('base64')};assert.deepEqual(await adapter.getAvatar(key,uid),jpg);
+result={status:'not_found'};assert.equal(await adapter.getAvatar(key,uid),null);
+result={status:'deleted'};await adapter.deleteAvatar(key,uid);
+await assert.rejects(()=>adapter.getAvatar(key,'other-uid'),/invalid_avatar_identity/);
+await assert.rejects(()=>adapter.putAvatar(key,new Uint8Array(262145),uid),/invalid_avatar/);
+result={status:'ok',jpeg_base64:'invalid-base64'};await assert.rejects(()=>adapter.getAvatar(key,uid),/invalid_avatar_response/);
+result={status:'account_deleting'};await assert.rejects(()=>adapter.putAvatar(key,jpg,uid),/avatar_write_failed/);
+console.log('Transactional private-avatar adapter mock tests passed; no live avatar, moderation or Android test.');

@@ -21,7 +21,10 @@ export function optimizeAvatar(bytes) {
       out[idx+c]=Math.round((a*(1-fx)+b*fx)*(1-fy)+(d*(1-fx)+e*fx)*fy);
     }out[idx+3]=255;
   }
-  const result=jpeg.encode({data:out,width:dest,height:dest},80).data;
-  if(result.length>MAX_INPUT)throw new Error('output_too_large');
-  return new Uint8Array(result);
+  // Bound the stored representation to 256 KiB, reducing quality if needed.
+  for(const quality of [80,65,50,35]){
+    const result=jpeg.encode({data:out,width:dest,height:dest},quality).data;
+    if(result.length<=256*1024)return new Uint8Array(result);
+  }
+  throw new Error('output_too_large');
 }

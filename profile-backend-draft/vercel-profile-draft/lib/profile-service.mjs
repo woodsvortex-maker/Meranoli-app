@@ -54,7 +54,7 @@ export function createProfileHandler({verify,globalBudget,usernameAction,avatarB
    if(limit?.status!=='allowed')return json({error:'temporarily_unavailable'},503);
    if(req.method==='DELETE'){try{await deleteAvatar(key);return json({status:'deleted'});}catch{return json({error:'temporarily_unavailable'},503);}}
    let bytes;try{bytes=await bounded(req,MAX);bytes=optimizer(bytes);}catch{return json({error:'invalid_image'},400);}
-   try{await putAvatar(key,bytes);}catch{return json({error:'temporarily_unavailable'},503);}
+   try{await putAvatar(key,bytes,uid);}catch{return json({error:'temporarily_unavailable'},503);}
    return json({status:'uploaded'});
   }
   return json({error:'not_found'},404);
