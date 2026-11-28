@@ -2,6 +2,7 @@ package com.meranoli.beta;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -91,6 +92,7 @@ public final class AuthActivity extends Activity {
                 status.setText(result.username==null?"Profile service connected. No username claimed.":"Profile service connected. Your username: "+result.username);
             });
         });
+        Button profile=new Button(this);profile.setText("Open Beta profile setup");profile.setTextColor(WHITE);profile.setAllCaps(false);profile.setBackground(bg(0xff272421,24));space(root,12);root.addView(profile,new LinearLayout.LayoutParams(-1,dp(48)));profile.setOnClickListener(v->openProfile());
         signOut.setOnClickListener(v->signOut());
         action.setOnClickListener(v->{if(mode.equals("google"))google();else email();});
         setContentView(scroll);
@@ -134,7 +136,7 @@ public final class AuthActivity extends Activity {
                         .setPositiveButton("Resend",(d,w)->{busy(true);user.sendEmailVerification().addOnCompleteListener(this, sent->{auth.signOut();busy(false);status.setText(sent.isSuccessful()?"Verification email sent. Check your inbox.":"Could not send verification. Wait and try again.");});})
                         .setOnCancelListener(d->auth.signOut()).show();return;
                 }
-                status.setText("Signed in to Meranoli Beta. Tap Back to return to the preview.");
+                status.setText("Signed in to Meranoli Beta.");openProfile();
             });
         }
     }
@@ -156,13 +158,14 @@ public final class AuthActivity extends Activity {
                         Credential c=result.getCredential();
                         if(!(c instanceof CustomCredential)||!GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())){busy(false);status.setText("Google returned an unsupported credential.");return;}
                         GoogleIdTokenCredential token=GoogleIdTokenCredential.createFrom(((CustomCredential)c).getData());
-                        auth.signInWithCredential(GoogleAuthProvider.getCredential(token.getIdToken(),null)).addOnCompleteListener(AuthActivity.this,task->{busy(false);status.setText(task.isSuccessful()?"Signed in to Meranoli Beta. Tap Back to return to the preview.":error(task.getException()));});
+                        auth.signInWithCredential(GoogleAuthProvider.getCredential(token.getIdToken(),null)).addOnCompleteListener(AuthActivity.this,task->{busy(false);if(task.isSuccessful()){FirebaseUser user=auth.getCurrentUser();if(user!=null&&user.isEmailVerified()){status.setText("Signed in to Meranoli Beta.");openProfile();}else status.setText("A verified email is required for the Beta profile.");}else status.setText(error(task.getException()));});
                     }catch(Exception ex){busy(false);status.setText("Google sign-in could not be completed. Please try again.");}
                 }
                 @Override public void onError(GetCredentialException e){busy(false);status.setText("Google sign-in was cancelled or unavailable. Please try again.");}
             });
         }catch(Exception ex){busy(false);status.setText("Google sign-in is unavailable on this device.");}
     }
+    private void openProfile(){startActivity(new Intent(this,ProfileSetupActivity.class));}
     private void signOut(){
         auth.signOut();if(password!=null)password.setText("");status.setText("Signed out of Meranoli Beta.");
         try{credentials.clearCredentialStateAsync(new ClearCredentialStateRequest(),null,mainExecutor,new CredentialManagerCallback<Void,ClearCredentialException>(){

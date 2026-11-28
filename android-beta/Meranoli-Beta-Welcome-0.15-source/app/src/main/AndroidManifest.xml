@@ -4,6 +4,7 @@
   <activity android:name=".AttributionPreviewActivity" android:exported="false"/>
   <activity android:name=".QuestionnaireActivity" android:exported="false"/>
   <activity android:name=".SocialPreviewActivity" android:exported="false"/>
+  <activity android:name=".ProfileSetupActivity" android:exported="false"/>
   <activity android:name=".AuthActivity" android:exported="false"/>
   <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
  </application>
