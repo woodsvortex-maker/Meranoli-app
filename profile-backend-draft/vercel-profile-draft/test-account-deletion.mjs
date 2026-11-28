@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {createAccountDeletionHandler} from './lib/account-deletion.mjs';
+import {makeFirebaseAdminVerifier} from './lib/firebase-admin-verifier.mjs';
+const now=1_800_000_000;const base={uid:'synthetic-uid',sub:'synthetic-uid',aud:'meranoli-beta',iss:'https://securetoken.google.com/meranoli-beta',email_verified:true,auth_time:now};
+let claims={...base};const auth={async verifyIdToken(token,revoked){assert.equal(revoked,true);if(token==='invalid_token')throw Error('bad');return claims;}};
+const verifyRecent=makeFirebaseAdminVerifier(auth,'meranoli-beta',300,()=>now*1000);let calls=[],failStorage=false;
+const handler=createAccountDeletionHandler({verifyRecent,globalBudget:async()=>({status:'allowed'}),beginDeletion:async uid=>{calls.push(['db',uid]);return {status:'deletion_started'}},deleteAvatar:async key=>{calls.push(['storage',key]);if(failStorage)throw Error('failure')}});
+const req=(opts={})=>new Request('https://test.invalid/api/account',{method:'DELETE',headers:{authorization:'Bearer synthetic_valid_token'},...opts});
+let r=await handler(req());assert.equal(r.status,200);assert.deepEqual(await r.json(),{status:'profile_data_deleted'});assert.equal(calls[0][1],'synthetic-uid');assert.match(calls[1][1],/^[0-9a-f]{64}\/avatar\.jpg$/);
+calls=[];claims={...base,auth_time:now-301};r=await handler(req());assert.equal(r.status,403);assert.equal(calls.length,0);
+claims={...base,auth_time:now+31};r=await handler(req());assert.equal(r.status,403);assert.equal(calls.length,0);
+claims={...base,email_verified:false};r=await handler(req());assert.equal(r.status,401);assert.equal(calls.length,0);
+const allowUnverified=makeFirebaseAdminVerifier(auth,'meranoli-beta',300,()=>now*1000,false);assert.equal(await allowUnverified('synthetic_valid_token'),'synthetic-uid');
+claims={...base};r=await handler(req({method:'POST'}));assert.equal(r.status,405);r=await handler(req({headers:{}}));assert.equal(r.status,401);
+r=await handler(req({body:'{"uid":"other"}'}));assert.equal(r.status,400);assert.equal(calls.length,0);
+failStorage=true;r=await handler(req());assert.equal(r.status,503);assert.deepEqual(await r.json(),{error:'deletion_incomplete_retry'});assert.equal(calls[0][1],'synthetic-uid');
+console.log('Account deletion handler tests passed with mocked identity, database and storage; not deployed or a real account deletion.');

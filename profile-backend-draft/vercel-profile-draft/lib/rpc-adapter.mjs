@@ -1,6 +1,6 @@
 // Privileged server RPC adapter: strict endpoint, allowlist, no redirects, bounded result.
 import {serverKeyHeaders} from './storage-adapter.mjs';
-const allowed=new Set(['beta_profile_consume_global_budget','beta_username_action','beta_avatar_consume_budget']);
+const allowed=new Set(['beta_profile_consume_global_budget','beta_username_action','beta_avatar_consume_budget','beta_begin_account_deletion']);
 async function smallBody(response){
  if(!response.body)throw Error('empty_rpc_response');
  const reader=response.body.getReader(), chunks=[];let n=0;
