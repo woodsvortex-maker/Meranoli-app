@@ -81,6 +81,16 @@ public final class AuthActivity extends Activity {
         }
         action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(BG);action.setAllCaps(false);action.setBackground(bg(MUTED,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
         signOut=new Button(this);signOut.setText("Sign out of Beta");signOut.setTextColor(WHITE);signOut.setAllCaps(false);signOut.setBackground(bg(0xff272421,24));root.addView(signOut,new LinearLayout.LayoutParams(-1,dp(48)));
+        space(root,12);
+        Button profileCheck=new Button(this);profileCheck.setText("Check profile service (Beta)");profileCheck.setTextColor(WHITE);profileCheck.setAllCaps(false);profileCheck.setBackground(bg(0xff272421,24));root.addView(profileCheck,new LinearLayout.LayoutParams(-1,dp(48)));
+        profileCheck.setOnClickListener(v->{
+            profileCheck.setEnabled(false);status.setText("Checking profile service…");
+            new FirebaseProfileClient().execute("own",null,(result,err)->{
+                if(isFinishing()||isDestroyed())return;profileCheck.setEnabled(true);
+                if(err!=null){status.setText(err.equals("authentication_required")?"Sign in with a verified Beta account first.":err.equals("rate_limited")?"Too many requests. Please wait and try again.":"Profile service is not available yet. No profile was changed.");return;}
+                status.setText(result.username==null?"Profile service connected. No username claimed.":"Profile service connected. Your username: "+result.username);
+            });
+        });
         signOut.setOnClickListener(v->signOut());
         action.setOnClickListener(v->{if(mode.equals("google"))google();else email();});
         setContentView(scroll);
