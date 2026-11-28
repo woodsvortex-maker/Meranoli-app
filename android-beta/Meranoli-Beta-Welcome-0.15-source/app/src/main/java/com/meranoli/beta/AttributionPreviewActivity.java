@@ -28,15 +28,11 @@ public final class AttributionPreviewActivity extends Activity {
  private TextView text(String s,int sp,int color){TextView v=new TextView(this);v.setText(s);v.setTextSize(sp);v.setTextColor(color);return v;}
  private void gap(LinearLayout root,int height){root.addView(new View(this),new LinearLayout.LayoutParams(1,dp(height)));}
  @Override public void onCreate(Bundle saved){
-  super.onCreate(saved);getWindow().setStatusBarColor(Color.BLACK);getWindow().setNavigationBarColor(Color.BLACK);
+  super.onCreate(saved);getWindow().setStatusBarColor(0xfff5f1ec);getWindow().setNavigationBarColor(0xfff5f1ec);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
   if(saved!=null){int choice=saved.getInt("choice",-1);if(AttributionChoice.isValid(choice))selected=choice;}
-  FrameLayout root=new FrameLayout(this);
-  root.setBackgroundColor(0xff090908);
-  try(java.io.InputStream in=getAssets().open("questionnaire_warm_bg.jpg")){android.graphics.drawable.BitmapDrawable bg=new android.graphics.drawable.BitmapDrawable(getResources(),in);bg.setGravity(Gravity.FILL);root.setBackground(bg);}catch(Exception ignored){}
-  int vertical=Math.max(dp(24),Math.min(dp(80),Math.round(getResources().getDisplayMetrics().heightPixels*0.065f)));
-  FrameLayout back=new FrameLayout(this);back.setBackground(rounded(0xffe1d9d0,28));FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,-1);bp.setMargins(dp(9),vertical+dp(3),dp(9),vertical-dp(3));root.addView(back,bp);
-  FrameLayout sheet=new FrameLayout(this);sheet.setBackground(rounded(CARD,28));FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-1,-1);sp.setMargins(dp(14),vertical,dp(14),vertical);root.addView(sheet,sp);
-  LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(24),dp(22),dp(24),dp(24));sheet.addView(body,new FrameLayout.LayoutParams(-1,-1));
+  FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff5f1ec);
+  root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i.consumeSystemWindowInsets();});
+  LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(28),dp(22),dp(28),dp(28));root.addView(body,new FrameLayout.LayoutParams(-1,-1));
   LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);body.addView(top,new LinearLayout.LayoutParams(-1,dp(48)));
   LinearLayout progress=new LinearLayout(this);progress.setGravity(Gravity.CENTER_VERTICAL);top.addView(progress,new LinearLayout.LayoutParams(0,dp(48),1));
   for(int i=0;i<6;i++){View bar=new View(this);bar.setBackground(rounded(i==0?INK:0xffd4cfca,4));LinearLayout.LayoutParams b=new LinearLayout.LayoutParams(dp(22),dp(4));b.rightMargin=dp(8);progress.addView(bar,b);}

@@ -43,7 +43,7 @@ public final class QuestionnaireActivity extends Activity {
   private boolean updating;
   private int step;
   private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
-  @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xff060706);getWindow().setNavigationBarColor(0xff060706);
+  @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xfff5f1ec);getWindow().setNavigationBarColor(0xfff5f1ec);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     if(getIntent().getBooleanExtra("onboarding",false))step=1;
     for(int i=0;i<4;i++){Set<String> s=getPreferencesForSurvey(i);answers.add(s);}
     if(b!=null){step=Math.max(0,Math.min(3,b.getInt("step",0)));for(int i=0;i<4;i++){ArrayList<String> v=b.getStringArrayList("a"+i);if(v!=null)answers.set(i,new HashSet<>(v));}}
@@ -57,13 +57,9 @@ public final class QuestionnaireActivity extends Activity {
   private TextView text(String value,int size,int color){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setIncludeFontPadding(true);return t;}
   private Button action(String label,boolean filled){Button b=new Button(this);b.setText(label);b.setTextSize(14);b.setAllCaps(false);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setTextColor(INK);b.setElevation(0);b.setBackground(filled?round(0xffe2d4c4,14):round(Color.TRANSPARENT,14));return b;}
   private void render(){
-    controls.clear();FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xff060706);
-    try(InputStream in=getAssets().open("questionnaire_warm_bg.jpg")){BitmapDrawable bg=new BitmapDrawable(getResources(),in);bg.setGravity(Gravity.FILL);root.setBackground(bg);}catch(Exception ignored){}
-    // Card inset is small and constant; the content scrolls, not the system bars.
-    View sheet=new View(this);sheet.setBackground(round(0xffe5d7c8,22));sheet.setRotation(1.1f);
-    FrameLayout.LayoutParams sheetLp=new FrameLayout.LayoutParams(-1,-1);sheetLp.setMargins(dp(13),dp(20),dp(14),dp(20));root.addView(sheet,sheetLp);
-    LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(22),dp(18),dp(22),dp(16));card.setBackground(round(PAPER,22));card.setElevation(dp(4));
-    FrameLayout.LayoutParams cardLp=new FrameLayout.LayoutParams(-1,-1);cardLp.setMargins(dp(16),dp(22),dp(16),dp(22));root.addView(card,cardLp);
+    controls.clear();FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff5f1ec);
+    root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i.consumeSystemWindowInsets();});
+    LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(28),dp(22),dp(28),dp(28));root.addView(card,new FrameLayout.LayoutParams(-1,-1));
     LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);header.setOrientation(LinearLayout.HORIZONTAL);
     LinearLayout progress=new LinearLayout(this);progress.setGravity(Gravity.CENTER_VERTICAL);progress.setOrientation(LinearLayout.HORIZONTAL);
     for(int i=0;i<4;i++){View bar=new View(this);bar.setBackground(round(i<=step?INK:0xffd8d2c9,3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(26),dp(3));p.rightMargin=dp(7);progress.addView(bar,p);}
@@ -77,7 +73,7 @@ public final class QuestionnaireActivity extends Activity {
       final String value=OPTIONS[step][i];CompoundButton option=step==0?new RadioButton(this):new CheckBox(this);
       option.setText(value);option.setTextSize(16);option.setTextColor(INK);option.setMinHeight(dp(48));option.setMinimumHeight(dp(48));option.setGravity(Gravity.CENTER_VERTICAL);option.setPadding(0,dp(4),0,dp(4));option.setButtonDrawable(circleSelector());option.setCompoundDrawablePadding(dp(9));
       if(step==0&&!ICONS[i].isEmpty()){
-        int id=getResources().getIdentifier("survey_"+ICONS[i],"drawable",getPackageName());
+        String prefix=i<7?"attribution_color_":"survey_";int id=getResources().getIdentifier(prefix+ICONS[i],"drawable",getPackageName());
         if(id!=0){Drawable icon=getDrawable(id).mutate();icon.setBounds(0,0,dp(20),dp(20));option.setCompoundDrawables(icon,null,null,null);}
       }
       option.setChecked(answers.get(step).contains(value));controls.add(option);body.addView(option,new LinearLayout.LayoutParams(-1,-2));
