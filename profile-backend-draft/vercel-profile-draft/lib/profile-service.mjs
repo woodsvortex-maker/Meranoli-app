@@ -43,7 +43,7 @@ export function createProfileHandler({verify,globalBudget,usernameAction,avatarB
    const key=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')+'/avatar.jpg';
    if(req.method==='GET'){
     try{
-     const data=await getAvatar(key);
+     const data=await getAvatar(key,uid);
      if(data===null)return json({error:'not_found'},404);
      if(!(data instanceof Uint8Array)||data.length===0||data.length>MAX)return json({error:'temporarily_unavailable'},503);
      return new Response(data,{status:200,headers:{'Content-Type':'image/jpeg','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
@@ -52,7 +52,7 @@ export function createProfileHandler({verify,globalBudget,usernameAction,avatarB
    let limit;try{limit=await avatarBudget(uid);}catch{return json({error:'temporarily_unavailable'},503);}
    if(limit?.status==='rate_limited')return json({error:'rate_limited'},429,{'Retry-After':String(Math.max(1,Number(limit.retry_after_seconds)||1))});
    if(limit?.status!=='allowed')return json({error:'temporarily_unavailable'},503);
-   if(req.method==='DELETE'){try{await deleteAvatar(key);return json({status:'deleted'});}catch{return json({error:'temporarily_unavailable'},503);}}
+   if(req.method==='DELETE'){try{await deleteAvatar(key,uid);return json({status:'deleted'});}catch{return json({error:'temporarily_unavailable'},503);}}
    let bytes;try{bytes=await bounded(req,MAX);bytes=optimizer(bytes);}catch{return json({error:'invalid_image'},400);}
    try{await putAvatar(key,bytes,uid);}catch{return json({error:'temporarily_unavailable'},503);}
    return json({status:'uploaded'});

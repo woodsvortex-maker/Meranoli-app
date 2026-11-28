@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import {createProfileHandler} from './lib/profile-service.mjs';
+import {makePrivateAvatarDb} from './lib/private-avatar-db.mjs';
+if(!globalThis.crypto)globalThis.crypto=webcrypto;
+const uid='synthetic_user_123',jpg=new Uint8Array([255,216,255,217]);let stored=null;
+const rpc=async(fn,args)=>{assert.equal(args.p_uid,uid);if(fn==='beta_avatar_write'){stored=args.p_jpeg_base64;return {status:'uploaded'}}if(fn==='beta_avatar_read')return stored?{status:'ok',jpeg_base64:stored}:{status:'not_found'};if(fn==='beta_avatar_delete'){stored=null;return {status:'deleted'}}throw Error('unexpected')};
+const handler=createProfileHandler({verify:async()=>uid,globalBudget:async()=>({status:'allowed'}),usernameAction:async()=>({status:'ok',username:'test'}),avatarBudget:async()=>({status:'allowed'}),...makePrivateAvatarDb(rpc),optimizer:()=>jpg,allowAvatarUploads:true});
+const request=(method,body)=>new Request('https://local.test/api/avatar',{method,headers:{Authorization:'Bearer synthetic_token_123',...(body?{'Content-Type':'image/jpeg'}:{})},...(body?{body}:{})});
+assert.equal((await handler(request('POST',jpg))).status,200);
+let response=await handler(request('GET'));assert.equal(response.status,200);assert.deepEqual(new Uint8Array(await response.arrayBuffer()),jpg);
+assert.equal((await handler(request('DELETE'))).status,200);assert.equal((await handler(request('GET'))).status,404);
+console.log('Avatar handler and database adapter UID integration tests passed with mocks.');
