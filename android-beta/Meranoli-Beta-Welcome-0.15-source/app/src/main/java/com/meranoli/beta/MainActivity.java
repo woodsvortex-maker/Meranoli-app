@@ -74,11 +74,12 @@ public final class MainActivity extends Activity {
   private void setWelcomeTargets(boolean visible){for(Button b:welcomeTargets)b.setVisibility(visible?View.VISIBLE:View.GONE);}
   private void showBetaMenu(){
     new AlertDialog.Builder(this).setTitle("Meranoli Beta previews")
-      .setItems(new String[]{"Settings", "Social design preview", "Preview welcome introduction", "Replay questionnaire preview"},(dialog,which)->{
+      .setItems(new String[]{"Settings", "Social design preview", "Preview welcome introduction", "Replay questionnaire preview", "Preview attribution"},(dialog,which)->{
         if(which==0)show("settings");
         else if(which==1)startActivity(new Intent(this,SocialPreviewActivity.class));
         else if(which==2)show("introduction");
-        else{selected=-1;show("question");}
+        else if(which==3){selected=-1;show("question");}
+        else startActivity(new Intent(this,AttributionPreviewActivity.class));
       }).setNegativeButton("Cancel",null).show();
   }
   private void show(String p){
