@@ -81,6 +81,10 @@ public final class AuthActivity extends Activity {
             adult=new CheckBox(this);adult.setText("I am 18 or older and participating in a private Beta test.");adult.setTextColor(WHITE);root.addView(adult);space(root,12);
         }
         action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(BG);action.setAllCaps(false);action.setBackground(bg(MUTED,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
+        FirebaseUser signedIn=auth.getCurrentUser();
+        if(signedIn!=null&&signedIn.isEmailVerified()){
+            Button resume=new Button(this);resume.setText("Continue with signed-in Beta account");resume.setTextColor(WHITE);resume.setAllCaps(false);resume.setBackground(bg(0xff272421,24));root.addView(resume,new LinearLayout.LayoutParams(-1,dp(48)));space(root,12);resume.setOnClickListener(v->continueAfterSignIn());
+        }
         signOut=new Button(this);signOut.setText("Sign out of Beta");signOut.setTextColor(WHITE);signOut.setAllCaps(false);signOut.setBackground(bg(0xff272421,24));root.addView(signOut,new LinearLayout.LayoutParams(-1,dp(48)));
         space(root,12);
         Button profileCheck=new Button(this);profileCheck.setText("Check profile service (Beta)");profileCheck.setTextColor(WHITE);profileCheck.setAllCaps(false);profileCheck.setBackground(bg(0xff272421,24));root.addView(profileCheck,new LinearLayout.LayoutParams(-1,dp(48)));
@@ -138,7 +142,7 @@ public final class AuthActivity extends Activity {
                         .setPositiveButton("Resend",(d,w)->{busy(true);user.sendEmailVerification().addOnCompleteListener(this, sent->{auth.signOut();busy(false);status.setText(sent.isSuccessful()?"Verification email sent. Check your inbox.":"Could not send verification. Wait and try again.");});})
                         .setOnCancelListener(d->auth.signOut()).show();return;
                 }
-                status.setText("Signed in to Meranoli Beta.");openProfile();
+                status.setText("Signed in to Meranoli Beta.");continueAfterSignIn();
             });
         }
     }
@@ -160,7 +164,7 @@ public final class AuthActivity extends Activity {
                         Credential c=result.getCredential();
                         if(!(c instanceof CustomCredential)||!GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())){busy(false);status.setText("Google returned an unsupported credential.");return;}
                         GoogleIdTokenCredential token=GoogleIdTokenCredential.createFrom(((CustomCredential)c).getData());
-                        auth.signInWithCredential(GoogleAuthProvider.getCredential(token.getIdToken(),null)).addOnCompleteListener(AuthActivity.this,task->{busy(false);if(task.isSuccessful()){FirebaseUser user=auth.getCurrentUser();if(user!=null&&user.isEmailVerified()){status.setText("Signed in to Meranoli Beta.");openProfile();}else status.setText("A verified email is required for the Beta profile.");}else status.setText(error(task.getException()));});
+                        auth.signInWithCredential(GoogleAuthProvider.getCredential(token.getIdToken(),null)).addOnCompleteListener(AuthActivity.this,task->{busy(false);if(task.isSuccessful()){FirebaseUser user=auth.getCurrentUser();if(user!=null&&user.isEmailVerified()){status.setText("Signed in to Meranoli Beta.");continueAfterSignIn();}else status.setText("A verified email is required for the Beta profile.");}else status.setText(error(task.getException()));});
                     }catch(Exception ex){busy(false);status.setText("Google sign-in could not be completed. Please try again.");}
                 }
                 @Override public void onError(GetCredentialException e){busy(false);status.setText("Google sign-in was cancelled or unavailable. Please try again.");}
@@ -168,6 +172,21 @@ public final class AuthActivity extends Activity {
         }catch(Exception ex){busy(false);status.setText("Google sign-in is unavailable on this device.");}
     }
     private void openProfile(){startActivity(new Intent(this,ProfileSetupActivity.class));}
+    private void continueAfterSignIn(){
+        FirebaseUser user=auth.getCurrentUser();if(user==null||!user.isEmailVerified())return;
+        if(getSharedPreferences("onboarding",MODE_PRIVATE).getBoolean("done_"+user.getUid(),false)){
+            startActivity(new Intent(this,SocialPreviewActivity.class));
+        }else{
+            Intent intent=new Intent(this,AttributionPreviewActivity.class);intent.putExtra("onboarding",true);startActivityForResult(intent,701);
+        }
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);if(result!=RESULT_OK)return;
+        FirebaseUser user=auth.getCurrentUser();if(user==null||!user.isEmailVerified())return;
+        if(request==701){Intent i=new Intent(this,QuestionnaireActivity.class);i.putExtra("onboarding",true);startActivityForResult(i,702);}
+        else if(request==702){Intent i=new Intent(this,ProfileSetupActivity.class);i.putExtra("onboarding",true);startActivityForResult(i,703);}
+        else if(request==703){getSharedPreferences("onboarding",MODE_PRIVATE).edit().putBoolean("done_"+user.getUid(),true).apply();startActivity(new Intent(this,SocialPreviewActivity.class));}
+    }
     private void confirmDelete(Button delete){
         if(working)return;FirebaseUser user=auth.getCurrentUser();if(user==null){status.setText("Sign in to the Beta account you want to delete.");return;}
         new AlertDialog.Builder(this).setTitle("Delete your Beta account?").setMessage("This removes your Beta sign-in, username and private profile photo, but a hashed security marker remains. It does not delete your original Meranoli account. You must have signed in recently.").setNegativeButton("Cancel",null).setPositiveButton("Delete Beta account",(d,w)->{
