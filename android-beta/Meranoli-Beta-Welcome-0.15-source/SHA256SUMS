@@ -38,7 +38,7 @@ be6e7977337556c60bf9289aec855740d902861ba7b5d0995f155ec74c6241ce  app/src/main/a
 9b16fc48c5d066fda856bd1b09f69d7daa06e2254659b947712c1dad38ebef74  app/src/main/java/com/meranoli/beta/AttributionChoice.java
 9227b67e23d281673e341a2fa6114ef5a5d0c3ce68f7fba728e00f8787592671  app/src/main/java/com/meranoli/beta/AttributionIcons.java
 0dd22da50659ce315ee1849bc1ea7e1538009eef3ca860b61195ea1b971c4713  app/src/main/java/com/meranoli/beta/AttributionPreviewActivity.java
-08748503d7a431342192d5d62ef999b1aa3ebc988c8ebcbdbed5ddb9a57a52bf  app/src/main/java/com/meranoli/beta/AuthActivity.java
+beabf693e9228dfb06b75d54b1ba537e851ef602dd263b8845462218c11b50cb  app/src/main/java/com/meranoli/beta/AuthActivity.java
 4b9ee30ec41e23d3ab76009336f4b73efd865640ab5cf41c38a619aebfcc3277  app/src/main/java/com/meranoli/beta/AvatarApi.java
 041c119e1b9211c47a17b5dfaecd79318802ff5a6bd51fbc0935ef29412e4bfa  app/src/main/java/com/meranoli/beta/FirebaseAccountDeletion.java
 2f308dda0b8eacf199946a9cc396201579f40746d4afb74d3244ffb31011c49f  app/src/main/java/com/meranoli/beta/FirebaseAvatarClient.java

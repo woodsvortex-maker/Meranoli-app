@@ -76,12 +76,21 @@ public final class AuthActivity extends Activity {
         status=label("",14);status.setTextColor(MUTED);root.addView(status);space(root,12);
         if(!mode.equals("google")){
             email=new EditText(this);email.setHint("Email");email.setSingleLine(true);email.setTextColor(WHITE);email.setHintTextColor(0xffb0a69e);email.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);root.addView(email);space(root,10);
-            password=new EditText(this);password.setHint("Password");password.setSingleLine(true);password.setSaveEnabled(false);password.setTextColor(WHITE);password.setHintTextColor(0xffb0a69e);password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);root.addView(password);space(root,16);
+            password=new EditText(this);password.setHint("Password");password.setSingleLine(true);password.setSaveEnabled(false);password.setTextColor(WHITE);password.setHintTextColor(0xffb0a69e);password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);root.addView(password);space(root,8);
+            if(mode.equals("signin")){
+                TextView forgot=label("Forgot password?",15);forgot.setTextColor(MUTED);forgot.setPadding(0,dp(6),0,dp(6));forgot.setOnClickListener(v->resetPassword());root.addView(forgot);
+            }
+            space(root,16);
         }
         if(!mode.equals("signin")){
             adult=new CheckBox(this);adult.setText("I am 18 or older and participating in a private Beta test.");adult.setTextColor(WHITE);root.addView(adult);space(root,12);
         }
         action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(BG);action.setAllCaps(false);action.setBackground(bg(MUTED,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
+        if(mode.equals("signin")){
+            Button googleEntry=new Button(this);googleEntry.setText("Continue with Google");googleEntry.setTextColor(WHITE);googleEntry.setAllCaps(false);googleEntry.setBackground(bg(0xff272421,24));
+            root.addView(googleEntry,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
+            googleEntry.setOnClickListener(v->{if(!working)startActivity(new Intent(this,AuthActivity.class).putExtra("mode","google"));});
+        }
         FirebaseUser signedIn=auth.getCurrentUser();
         if(signedIn!=null&&signedIn.isEmailVerified()){
             Button resume=new Button(this);resume.setText("Continue with signed-in Beta account");resume.setTextColor(WHITE);resume.setAllCaps(false);resume.setBackground(bg(0xff272421,24));root.addView(resume,new LinearLayout.LayoutParams(-1,dp(48)));space(root,12);resume.setOnClickListener(v->continueAfterSignIn());
@@ -147,6 +156,17 @@ public final class AuthActivity extends Activity {
                 status.setText("Signed in to Meranoli Beta.");continueAfterSignIn();
             });
         }
+    }
+    private void resetPassword(){
+        if(working)return;
+        String address=email==null?"":email.getText().toString().trim();
+        if(address.isEmpty()){status.setText("Enter your email above, then tap Forgot password again.");return;}
+        busy(true);status.setText("Sending reset link…");
+        auth.sendPasswordResetEmail(address).addOnCompleteListener(this,task->{
+            busy(false);
+            if(task.isSuccessful())status.setText("If an account exists for that email, a reset link has been sent. Check your inbox. Google-only accounts can set a password from that link.");
+            else status.setText(error(task.getException()));
+        });
     }
     private void google(){
         if(working||!adultConfirmed())return;
