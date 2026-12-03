@@ -86,8 +86,10 @@ public final class AuthActivity extends Activity {
         if(!mode.equals("signin")){
             adult=new CheckBox(this);adult.setText("I am 18 or older and participating in a private Beta test.");adult.setTextColor(WHITE);root.addView(adult);space(root,12);
         }
+        if(mode.equals("signin")&&"email".equals(lastMethod()))root.addView(lastUsedTag());
         action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(BG);action.setAllCaps(false);action.setBackground(bg(MUTED,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
         if(mode.equals("signin")){
+            if("google".equals(lastMethod()))root.addView(lastUsedTag());
             Button googleEntry=new Button(this);googleEntry.setText("Continue with Google");googleEntry.setTextColor(WHITE);googleEntry.setAllCaps(false);googleEntry.setBackground(bg(0xff272421,24));
             root.addView(googleEntry,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
             googleEntry.setOnClickListener(v->{if(!working)startActivity(new Intent(this,AuthActivity.class).putExtra("mode","google"));});
@@ -160,10 +162,13 @@ public final class AuthActivity extends Activity {
                         .setPositiveButton("Resend",(d,w)->{busy(true);user.sendEmailVerification().addOnCompleteListener(this, sent->{auth.signOut();busy(false);status.setText(sent.isSuccessful()?"Verification email sent. Check your inbox.":"Could not send verification. Wait and try again.");});})
                         .setOnCancelListener(d->auth.signOut()).show();return;
                 }
-                status.setText("Signed in to Meranoli Beta.");continueAfterSignIn();
+                rememberMethod("email");status.setText("Signed in to Meranoli Beta.");continueAfterSignIn();
             });
         }
     }
+    private String lastMethod(){return getSharedPreferences("auth_prefs",MODE_PRIVATE).getString("last_method","");}
+    private void rememberMethod(String method){getSharedPreferences("auth_prefs",MODE_PRIVATE).edit().putString("last_method",method).apply();}
+    private TextView lastUsedTag(){TextView t=label("Last used",12);t.setTextColor(MUTED);t.setPadding(dp(4),0,0,dp(4));return t;}
     private void resetPassword(){
         if(working)return;
         String address=email==null?"":email.getText().toString().trim();
@@ -193,7 +198,7 @@ public final class AuthActivity extends Activity {
                         Credential c=result.getCredential();
                         if(!(c instanceof CustomCredential)||!GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())){busy(false);status.setText("Google returned an unsupported credential.");return;}
                         GoogleIdTokenCredential token=GoogleIdTokenCredential.createFrom(((CustomCredential)c).getData());
-                        auth.signInWithCredential(GoogleAuthProvider.getCredential(token.getIdToken(),null)).addOnCompleteListener(AuthActivity.this,task->{busy(false);if(task.isSuccessful()){FirebaseUser user=auth.getCurrentUser();if(user!=null&&user.isEmailVerified()){status.setText("Signed in to Meranoli Beta.");continueAfterSignIn();}else status.setText("A verified email is required for the Beta profile.");}else status.setText(error(task.getException()));});
+                        auth.signInWithCredential(GoogleAuthProvider.getCredential(token.getIdToken(),null)).addOnCompleteListener(AuthActivity.this,task->{busy(false);if(task.isSuccessful()){FirebaseUser user=auth.getCurrentUser();if(user!=null&&user.isEmailVerified()){rememberMethod("google");status.setText("Signed in to Meranoli Beta.");continueAfterSignIn();}else status.setText("A verified email is required for the Beta profile.");}else status.setText(error(task.getException()));});
                     }catch(Exception ex){busy(false);status.setText("Google sign-in could not be completed. Please try again.");}
                 }
                 @Override public void onError(GetCredentialException e){busy(false);status.setText("Google sign-in was cancelled or unavailable. Please try again.");}
