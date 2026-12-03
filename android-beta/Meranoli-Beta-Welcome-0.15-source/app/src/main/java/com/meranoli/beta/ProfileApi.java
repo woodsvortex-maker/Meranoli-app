@@ -13,7 +13,7 @@ import java.util.Set;
 
 /** Beta-only username client. Never put service credentials in this app. */
 final class ProfileApi {
-    private static final String ENDPOINT="https://meranoli-beta-profile-api.vercel.app/api/username";
+    private static final String ENDPOINT=BuildConfig.PROFILE_API_BASE+"/api/username";
     private static final int MAX_RESPONSE=8192;
     interface Transport { WireResult send(String token, String payload) throws Exception; }
     static final class WireResult { final int code; final String contentType, body; WireResult(int c,String t,String b){code=c;contentType=t;body=b;} }

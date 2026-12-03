@@ -30,3 +30,7 @@ local.properties
 *.apk
 *.aab
 *.zip
+
+# Firebase client config: download per developer, never commit (template is google-services.json.example)
+**/google-services.json
+**/GoogleService-Info.plist

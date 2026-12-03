@@ -11,7 +11,7 @@ import org.json.JSONObject;
 
 /** Private Beta avatar transport. No service credentials belong in the app. */
 final class AvatarApi {
- private static final String ENDPOINT="https://meranoli-beta-profile-api.vercel.app/api/avatar";
+ private static final String ENDPOINT=BuildConfig.PROFILE_API_BASE+"/api/avatar";
  static final int MAX_BYTES=512*1024;
  interface Transport { WireResult send(String token,String method,byte[] body) throws Exception; }
  static final class WireResult {final int code;final String type;final byte[] body;WireResult(int c,String t,byte[] b){code=c;type=t;body=b;}}

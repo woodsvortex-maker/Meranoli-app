@@ -1,18 +1,23 @@
 // DRAFT ONLY: Not deployed, not production-ready.
 // Requires the actual Supabase/Deno runtime bundle and a non-bypassable abuse-control perimeter.
-import { initializeApp, cert } from 'npm:firebase-admin@13.5.0/app';
-import { getAuth } from 'npm:firebase-admin@13.5.0/auth';
+import { initializeApp, cert } from 'npm:firebase-admin@14.5.1/app';
+import { getAuth } from 'npm:firebase-admin@14.5.1/auth';
 import { makeFirebaseAdminVerifier } from './firebase-admin-verifier.mjs';
 import { createProfileHandler } from './profile-service.mjs';
 
 const raw=Deno.env.get('MERANOLI_FIREBASE_ADMIN_JSON');
-const supabaseUrl=Deno.env.get('SUPABASE_URL');
+const projectId=Deno.env.get('MERANOLI_FIREBASE_PROJECT_ID');
+const verifierEmail=Deno.env.get('MERANOLI_FIREBASE_VERIFIER_EMAIL');
+const rawSupabaseUrl=Deno.env.get('SUPABASE_URL');
 const serviceRole=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-if(!raw||!supabaseUrl||!serviceRole)throw Error('Missing server configuration');
+if(!raw||!projectId||!verifierEmail||!rawSupabaseUrl||!serviceRole)throw Error('Missing server configuration');
+const parsedUrl=new URL(rawSupabaseUrl);
+if(parsedUrl.protocol!=='https:'||!parsedUrl.hostname.endsWith('.supabase.co')||parsedUrl.username||parsedUrl.password||parsedUrl.search||parsedUrl.hash||(parsedUrl.pathname!=='/'&&parsedUrl.pathname!==''))throw Error('Invalid Supabase URL');
+const supabaseUrl=parsedUrl.origin;
 const secret=JSON.parse(raw);
-if(secret.project_id!=='meranoli-beta'||secret.client_email!=='meranoli-beta-profile-verifier@meranoli-beta.iam.gserviceaccount.com')throw Error('Wrong Firebase project or service identity');
-const app=initializeApp({credential:cert(secret),projectId:'meranoli-beta'});
-const verify=makeFirebaseAdminVerifier(getAuth(app));
+if(secret.project_id!==projectId||secret.client_email!==verifierEmail)throw Error('Wrong Firebase project or service identity');
+const app=initializeApp({credential:cert(secret),projectId});
+const verify=makeFirebaseAdminVerifier(getAuth(app),projectId);
 const headers={'apikey':serviceRole,'Authorization':`Bearer ${serviceRole}`};
 async function rpc(fn:string,body:unknown){
  const res=await fetch(`${supabaseUrl}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});

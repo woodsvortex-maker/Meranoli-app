@@ -9,7 +9,7 @@ import org.json.JSONObject;
 
 /** DRAFT: server removes profile data only. Firebase account deletion is a separate step. */
 final class AccountDeletionApi {
- private static final String ENDPOINT="https://meranoli-beta-profile-api.vercel.app/api/account";
+ private static final String ENDPOINT=BuildConfig.PROFILE_API_BASE+"/api/account";
  interface Transport {WireResult send(String token) throws Exception;}
  static final class WireResult {final int status;final String type,body;WireResult(int s,String t,String b){status=s;type=t;body=b;}}
  static final class Failure extends Exception {final String code;Failure(String c){code=c;}}

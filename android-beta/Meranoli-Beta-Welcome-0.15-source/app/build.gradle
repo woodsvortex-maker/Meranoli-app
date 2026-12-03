@@ -2,6 +2,15 @@ plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
 }
+
+// Build-time configuration comes from the environment, never from source.
+// Required: MERANOLI_PROFILE_API_BASE=https://<your-profile-api-origin>
+// Required: app/google-services.json (copy from the Firebase console; git-ignored).
+def profileApiBase = System.getenv('MERANOLI_PROFILE_API_BASE') ?: ''
+if (!profileApiBase.startsWith('https://') || profileApiBase.endsWith('/') || profileApiBase.matches('.*\\s.*')) {
+    throw new GradleException('Set MERANOLI_PROFILE_API_BASE to an https origin with no trailing slash, e.g. https://your-api.example.com')
+}
+
 android {
     namespace 'com.meranoli.beta'
     compileSdk 35
@@ -12,8 +21,13 @@ android {
         targetSdk 35
         versionCode 21
         versionName '0.21-questionnaire-beta'
+        buildConfigField 'String', 'PROFILE_API_BASE', "\"${profileApiBase}\""
+    }
+    buildFeatures {
+        buildConfig true
     }
 }
+
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:33.9.0')
     implementation 'com.google.firebase:firebase-auth'

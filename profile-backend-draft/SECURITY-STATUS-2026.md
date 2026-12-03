@@ -1,7 +1,7 @@
 # Meranoli Beta profile backend — current status
 
 ## Deployed changes in Beta Supabase only
-Project `locbdzzjirwssokdebce`, not the original project. Migration `beta_private_usernames_v1` created a private profile table, a per-account username limiter and a service-only RPC. Validation and case-insensitive uniqueness are enforced by Postgres. Calls are limited to 12 per minute and 120 per hour per Firebase UID; username check is advisory, the claim is the atomic step. Only the trusted service_role may execute the RPC and pass the verified UID.
+Project reference is set through MERANOLI_SUPABASE_URL (not stored in source). Migration `beta_private_usernames_v1` created a private profile table, a per-account username limiter and a service-only RPC. Validation and case-insensitive uniqueness are enforced by Postgres. Calls are limited to 12 per minute and 120 per hour per Firebase UID; username check is advisory, the claim is the atomic step. Only the trusted service_role may execute the RPC and pass the verified UID.
 
 Migration `beta_private_avatar_bucket` created a non-public bucket `meranoli-beta-avatars-private`, file size 524,288 bytes, declared type image/jpeg only. There are no storage object policies. This is not an upload implementation and does not itself validate the actual file bytes or transcode them. Without a service upload path no app user can upload a photo. The bucket contains no intentional user content.
 

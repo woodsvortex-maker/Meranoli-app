@@ -4,13 +4,22 @@ import {getAuth} from 'firebase-admin/auth';
 import {createProfileHandler} from './profile-service.mjs';
 import {makeFirebaseAdminVerifier} from './firebase-admin-verifier.mjs';
 let handler;
+function requireEnv(name){const v=process.env[name];if(!v)throw Error('missing config');return v}
+function supabaseOrigin(value){
+ const u=new URL(value);
+ if(u.protocol!=='https:'||!u.hostname.endsWith('.supabase.co')||u.username||u.password||u.search||u.hash||(u.pathname!=='/'&&u.pathname!==''))throw Error('bad supabase url');
+ return u.origin;
+}
 function makeHandler(){
- const {MERANOLI_FIREBASE_ADMIN_JSON:raw,MERANOLI_SUPABASE_URL:url,MERANOLI_SUPABASE_SERVER_KEY:key}=process.env;
- if(!raw||!key||url!=='https://locbdzzjirwssokdebce.supabase.co')throw Error('missing config');
+ const raw=requireEnv('MERANOLI_FIREBASE_ADMIN_JSON');
+ const url=supabaseOrigin(requireEnv('MERANOLI_SUPABASE_URL'));
+ const key=requireEnv('MERANOLI_SUPABASE_SERVER_KEY');
+ const projectId=requireEnv('MERANOLI_FIREBASE_PROJECT_ID');
+ const verifierEmail=requireEnv('MERANOLI_FIREBASE_VERIFIER_EMAIL');
  const credential=JSON.parse(raw);
- if(credential.project_id!=='meranoli-beta'||credential.client_email!=='meranoli-beta-profile-verifier@meranoli-beta.iam.gserviceaccount.com')throw Error('wrong config');
- const app=getApps().find(a=>a.name==='meranoli-beta')||initializeApp({credential:cert(credential),projectId:'meranoli-beta'},'meranoli-beta');
- const verify=makeFirebaseAdminVerifier(getAuth(app));
+ if(credential.project_id!==projectId||credential.client_email!==verifierEmail)throw Error('wrong config');
+ const app=getApps().find(a=>a.name==='meranoli-beta')||initializeApp({credential:cert(credential),projectId},'meranoli-beta');
+ const verify=makeFirebaseAdminVerifier(getAuth(app),projectId);
  const headers={apikey:key,Authorization:`Bearer ${key}`};
  async function rpc(fn,body){const res=await fetch(`${url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});if(!res.ok)throw Error('database failure');return res.json()}
  const bucket='meranoli-beta-avatars-private';
