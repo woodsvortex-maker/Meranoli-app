@@ -38,7 +38,7 @@ be6e7977337556c60bf9289aec855740d902861ba7b5d0995f155ec74c6241ce  app/src/main/a
 9b16fc48c5d066fda856bd1b09f69d7daa06e2254659b947712c1dad38ebef74  app/src/main/java/com/meranoli/beta/AttributionChoice.java
 9227b67e23d281673e341a2fa6114ef5a5d0c3ce68f7fba728e00f8787592671  app/src/main/java/com/meranoli/beta/AttributionIcons.java
 0dd22da50659ce315ee1849bc1ea7e1538009eef3ca860b61195ea1b971c4713  app/src/main/java/com/meranoli/beta/AttributionPreviewActivity.java
-beabf693e9228dfb06b75d54b1ba537e851ef602dd263b8845462218c11b50cb  app/src/main/java/com/meranoli/beta/AuthActivity.java
+a1fbd0f56e37b4c58123686fd4ebaff47a864b6cc4b0c7d33ca35da2d885b0f6  app/src/main/java/com/meranoli/beta/AuthActivity.java
 4b9ee30ec41e23d3ab76009336f4b73efd865640ab5cf41c38a619aebfcc3277  app/src/main/java/com/meranoli/beta/AvatarApi.java
 041c119e1b9211c47a17b5dfaecd79318802ff5a6bd51fbc0935ef29412e4bfa  app/src/main/java/com/meranoli/beta/FirebaseAccountDeletion.java
 2f308dda0b8eacf199946a9cc396201579f40746d4afb74d3244ffb31011c49f  app/src/main/java/com/meranoli/beta/FirebaseAvatarClient.java
@@ -48,7 +48,7 @@ beabf693e9228dfb06b75d54b1ba537e851ef602dd263b8845462218c11b50cb  app/src/main/j
 35d2a2de08745e3891aee6dee14e82cb4d44b619860f5923f5f6b00bc6881451  app/src/main/java/com/meranoli/beta/MainActivity.java
 0070a4a35a55a1d8912a18ecca86ca3cecb1c0f2c6accc3a0a1093d69f0faf10  app/src/main/java/com/meranoli/beta/OnboardingScreenLayout.java
 bffe1864f8ced01270e80c02ae098e8415ef35a19324684de908166be6ef1fcb  app/src/main/java/com/meranoli/beta/ProfileApi.java
-5c7dc5d55f25e8e9a8aa4f4c4f9380ca4324b7ca4e2e2b2b44c4797372aeb6f3  app/src/main/java/com/meranoli/beta/ProfileSetupActivity.java
+13f8e976880a9ae50393a805bb703bef5310ddc33d4ed299ade8b7cd1995df28  app/src/main/java/com/meranoli/beta/ProfileSetupActivity.java
 1f6b020bb634db445e8d3d948b079f55771a86ea9a3c77a478fe6ca2a3ea9484  app/src/main/java/com/meranoli/beta/QuestionHitTest.java
 79942c1e381fa07956c3f4453a2e9d1f866be98e68295bb42af5158d91678f30  app/src/main/java/com/meranoli/beta/QuestionnaireActivity.java
 c657ec506bbd34654edbd1570f83141f5fa61f4eaf96f4170b7a2d6336829c89  app/src/main/java/com/meranoli/beta/QuestionnaireAnswers.java

@@ -45,7 +45,7 @@ public final class AuthActivity extends Activity {
     private FirebaseAuth auth;
     private CredentialManager credentials;
     private TextView status;
-    private EditText email, password;
+    private EditText email, password, username;
     private CheckBox adult;
     private Button action, signOut, deleteAccount;
     private String mode;
@@ -75,6 +75,7 @@ public final class AuthActivity extends Activity {
         TextView info=label("Private Beta test for adults only. Your original Meranoli account is separate.",14);info.setTextColor(MUTED);root.addView(info);space(root,16);
         status=label("",14);status.setTextColor(MUTED);root.addView(status);space(root,12);
         if(!mode.equals("google")){
+            if(mode.equals("signup")){username=new EditText(this);username.setHint("Username (letters, numbers, . and _)");username.setSingleLine(true);username.setTextColor(WHITE);username.setHintTextColor(0xffb0a69e);username.setInputType(InputType.TYPE_CLASS_TEXT);root.addView(username);space(root,10);}
             email=new EditText(this);email.setHint("Email");email.setSingleLine(true);email.setTextColor(WHITE);email.setHintTextColor(0xffb0a69e);email.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);root.addView(email);space(root,10);
             password=new EditText(this);password.setHint("Password");password.setSingleLine(true);password.setSaveEnabled(false);password.setTextColor(WHITE);password.setHintTextColor(0xffb0a69e);password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);root.addView(password);space(root,8);
             if(mode.equals("signin")){
@@ -132,13 +133,19 @@ public final class AuthActivity extends Activity {
         if(mode.equals("signup")&&!adultConfirmed())return;
         String address=email.getText().toString().trim();String secret=password.getText().toString();
         if(address.isEmpty()||secret.isEmpty()){status.setText("Enter your email and password.");return;}
-        if(mode.equals("signup")&&secret.length()<8){status.setText("Use a password of at least 8 characters.");return;}
+        if(mode.equals("signup")){
+            String name=username==null?"":username.getText().toString().trim();
+            if(!ProfileApi.validUsername(name)){status.setText("Use a username of 1–30 letters, numbers, periods or underscores.");return;}
+            if(secret.length()<10){status.setText("Use a password of at least 10 characters.");return;}
+            if(secret.equalsIgnoreCase(name)||secret.equalsIgnoreCase(address)){status.setText("Your password cannot be your username or email.");return;}
+        }
         busy(true);status.setText(mode.equals("signup")?"Creating your Beta account…":"Signing in…");
         if(mode.equals("signup")){
             auth.createUserWithEmailAndPassword(address,secret).addOnCompleteListener(this, task->{
                 password.setText("");
                 if(!task.isSuccessful()){busy(false);status.setText(error(task.getException()));return;}
                 FirebaseUser user=auth.getCurrentUser();if(user==null){busy(false);status.setText("Account created, but the verification email could not be sent. Try signing in.");return;}
+                getSharedPreferences("pending_username",MODE_PRIVATE).edit().putString(user.getUid(),username.getText().toString().trim()).apply();
                 user.sendEmailVerification().addOnCompleteListener(this, sent->{auth.signOut();busy(false);status.setText(sent.isSuccessful()?"Account created. Check your email for the verification link, then sign in.":"Account created, but verification email failed. Sign in to request another.");});
             });
         }else{
