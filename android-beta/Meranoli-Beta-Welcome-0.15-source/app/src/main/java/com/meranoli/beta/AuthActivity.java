@@ -14,7 +14,6 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -37,7 +36,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import java.util.concurrent.Executor;
 
-/** Temporary adult-only private testing screen. Not a production-ready signup system. */
+/** Private Beta sign-in and sign-up. New accounts need a neutral date-of-birth check (13 and older). Not a production-ready signup system. */
 public final class AuthActivity extends Activity {
     private static final int BG=0xff060706, WHITE=0xfff2f1ea, MUTED=0xffcdb49e;
     private final Executor mainExecutor = command -> new Handler(Looper.getMainLooper()).post(command);
@@ -46,7 +45,7 @@ public final class AuthActivity extends Activity {
     private CredentialManager credentials;
     private TextView status;
     private EditText email, password, username;
-    private CheckBox adult;
+    private android.widget.DatePicker birthday;
     private Button action, signOut, deleteAccount;
     private String mode;
     private boolean working;
@@ -72,7 +71,7 @@ public final class AuthActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(24),dp(25),dp(24),dp(24));scroll.addView(root);
         TextView back=label("‹  Back",17);back.setOnClickListener(v->finish());root.addView(back);space(root,28);
         TextView title=label(mode.equals("signup")?"Sign up with email":mode.equals("google")?"Continue with Google":"Sign in with email",25);title.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));root.addView(title);space(root,12);
-        TextView info=label("Private Beta test for adults only. Your original Meranoli account is separate.",14);info.setTextColor(MUTED);root.addView(info);space(root,16);
+        TextView info=label("Private Beta test. Meranoli is for people 13 and older. Your original Meranoli account is separate.",14);info.setTextColor(MUTED);root.addView(info);space(root,16);
         status=label("",14);status.setTextColor(MUTED);root.addView(status);space(root,12);
         if(!mode.equals("google")){
             if(mode.equals("signup")){username=new EditText(this);username.setHint("Username (letters, numbers, . and _)");username.setSingleLine(true);username.setTextColor(WHITE);username.setHintTextColor(0xffb0a69e);username.setInputType(InputType.TYPE_CLASS_TEXT);root.addView(username);space(root,10);}
@@ -84,7 +83,7 @@ public final class AuthActivity extends Activity {
             space(root,16);
         }
         if(!mode.equals("signin")){
-            adult=new CheckBox(this);adult.setText("I am 18 or older and participating in a private Beta test.");adult.setTextColor(WHITE);root.addView(adult);space(root,12);
+            TextView bdLabel=label("Date of birth",14);bdLabel.setTextColor(MUTED);root.addView(bdLabel);space(root,6);birthday=new android.widget.DatePicker(this);birthday.setCalendarViewShown(false);birthday.setSpinnersShown(true);birthday.setMaxDate(System.currentTimeMillis());root.addView(birthday);space(root,12);
         }
         if(mode.equals("signin")&&"email".equals(lastMethod()))root.addView(lastUsedTag());
         action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(BG);action.setAllCaps(false);action.setBackground(bg(MUTED,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
@@ -119,7 +118,15 @@ public final class AuthActivity extends Activity {
     }
     private void space(LinearLayout l,int n){l.addView(new View(this),new LinearLayout.LayoutParams(1,dp(n)));}
     private void busy(boolean b){working=b;action.setEnabled(!b);signOut.setEnabled(!b);}
-    private boolean adultConfirmed(){if(adult!=null&&adult.isChecked())return true;status.setText("For this private test, confirm that you are 18 or older.");return false;}
+    private boolean ageConfirmed(){
+        if(birthday==null){status.setText("Enter your date of birth to continue.");return false;}
+        java.util.Calendar now=java.util.Calendar.getInstance();
+        int age=now.get(java.util.Calendar.YEAR)-birthday.getYear();
+        int nowMonth=now.get(java.util.Calendar.MONTH), nowDay=now.get(java.util.Calendar.DAY_OF_MONTH);
+        if(nowMonth<birthday.getMonth()||(nowMonth==birthday.getMonth()&&nowDay<birthday.getDayOfMonth()))age--;
+        if(age<13){status.setText("Meranoli is for people 13 and older. We cannot create an account for you.");return false;}
+        return true;
+    }
     private String error(Exception e){
         if(e instanceof FirebaseNetworkException)return "No connection. Check your internet and try again.";
         if(e instanceof FirebaseAuthException){String code=((FirebaseAuthException)e).getErrorCode();
@@ -132,7 +139,7 @@ public final class AuthActivity extends Activity {
     }
     private void email(){
         if(working)return;
-        if(mode.equals("signup")&&!adultConfirmed())return;
+        if(mode.equals("signup")&&!ageConfirmed())return;
         String address=email.getText().toString().trim();String secret=password.getText().toString();
         if(address.isEmpty()||secret.isEmpty()){status.setText("Enter your email and password.");return;}
         if(mode.equals("signup")){
@@ -181,9 +188,9 @@ public final class AuthActivity extends Activity {
         });
     }
     private void google(){
-        if(working||!adultConfirmed())return;
+        if(working||!ageConfirmed())return;
         new AlertDialog.Builder(this).setTitle("Continue with Google")
-            .setMessage("This private test is for adults. A first Google sign-in may create a new account in the Beta Firebase project.")
+            .setMessage("Meranoli is for people 13 and older. A first Google sign-in may create a new account in the Beta Firebase project.")
             .setNegativeButton("Cancel",(d,w)->{})
             .setPositiveButton("Continue",(d,w)->launchGoogle()).show();
     }
