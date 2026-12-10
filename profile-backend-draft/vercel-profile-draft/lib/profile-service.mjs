@@ -3,6 +3,7 @@
 // Not deployed; never ship privileged credentials to clients.
 import {optimizeAvatar} from './avatar-jpeg.mjs';
 const MAX=512*1024;
+const RESERVED=new Set(['admin','administrator','root','support','help','meranoli','official','moderator','mod','staff','system','security','null','undefined','api','www']);
 const json=(obj,status=200,extra={})=>new Response(JSON.stringify(obj),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store',...extra}});
 async function bounded(req,max){
  if(!req.body)throw Error('empty');let n=0,chunks=[];const r=req.body.getReader();
@@ -15,16 +16,20 @@ export function createProfileHandler({verify,globalBudget,usernameAction,avatarB
   if(!['username','avatar'].includes(path))return json({error:'not_found'},404);
   if((path==='username'&&req.method!=='POST')||(path==='avatar'&&!['POST','GET','DELETE'].includes(req.method)))return json({error:'method_not_allowed'},405);
   const authorization=req.headers.get('authorization')||'';
-  if(!/^Bearer [A-Za-z0-9_.-]{10,8192}$/.test(authorization))return json({error:'unauthorized'},401);
+  // Shape check only: three base64url segments, bounded length. Unauthenticated noise must not reach the shared budget.
+  if(!/^Bearer [A-Za-z0-9_-]{8,4096}\.[A-Za-z0-9_-]{8,4096}\.[A-Za-z0-9_-]{8,4096}$/.test(authorization))return json({error:'unauthorized'},401);
+  // Verify identity BEFORE consuming the global budget, so anonymous requests cannot exhaust it for real users.
+  let uid;try{uid=await verify(authorization.slice(7));}catch{return json({error:'unauthorized'},401);}
   let global;try{global=await globalBudget();}catch{return json({error:'temporarily_unavailable'},503);}
   if(global?.status==='rate_limited')return json({error:'rate_limited'},429,{'Retry-After':String(Math.max(1,Number(global.retry_after_seconds)||1))});
   if(global?.status!=='allowed')return json({error:'temporarily_unavailable'},503);
-  let uid;try{uid=await verify(authorization.slice(7));}catch{return json({error:'unauthorized'},401);}
   if(path==='username'){
    if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''))return json({error:'invalid_content_type'},415);
    let body;try{body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await bounded(req,2048)));}catch{return json({error:'invalid_request'},400);}
    if(!body||typeof body!=='object'||Array.isArray(body)||!['own','availability','claim'].includes(body.action)||Object.keys(body).some(k=>!['action','username'].includes(k))||
      (body.action!=='own'&&(typeof body.username!=='string'||body.username.length>128)))return json({error:'invalid_request'},400);
+   // Reserved names are reported exactly like a taken name, so nothing about the list is revealed.
+   if(body.action!=='own'&&RESERVED.has(String(body.username).toLowerCase()))return json({status:'unavailable'},200);
    let result;try{result=await usernameAction(uid,body.action,body.action==='own'?null:body.username);}catch{return json({error:'temporarily_unavailable'},503);}
    if(result?.status==='rate_limited')return json(result,429,{'Retry-After':String(Math.max(1,Number(result.retry_after_seconds)||1))});
    if(!['ok','available','unavailable','owned','claimed','already_set','invalid_username'].includes(result?.status))return json({error:'temporarily_unavailable'},503);
