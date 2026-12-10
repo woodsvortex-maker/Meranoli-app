@@ -3,6 +3,7 @@
 // Not deployed; never ship privileged credentials to clients.
 import {optimizeAvatar} from './avatar-jpeg.mjs';
 const MAX=512*1024;
+const USERNAME_RE=/^[A-Za-z0-9_.]{1,30}$/;
 const RESERVED=new Set(['admin','administrator','root','support','help','meranoli','official','moderator','mod','staff','system','security','null','undefined','api','www']);
 const json=(obj,status=200,extra={})=>new Response(JSON.stringify(obj),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store',...extra}});
 async function bounded(req,max){
@@ -28,6 +29,8 @@ export function createProfileHandler({verify,globalBudget,usernameAction,avatarB
    let body;try{body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await bounded(req,2048)));}catch{return json({error:'invalid_request'},400);}
    if(!body||typeof body!=='object'||Array.isArray(body)||!['own','availability','claim'].includes(body.action)||Object.keys(body).some(k=>!['action','username'].includes(k))||
      (body.action!=='own'&&(typeof body.username!=='string'||body.username.length>128)))return json({error:'invalid_request'},400);
+   // Username rule (decided 2026-11): 1-30 characters; letters, numbers, periods and underscores. Same rule as the Android client and the live database.
+   if(body.action!=='own'&&!USERNAME_RE.test(body.username))return json({status:'invalid_username'},400);
    // Reserved names are reported exactly like a taken name, so nothing about the list is revealed.
    if(body.action!=='own'&&RESERVED.has(String(body.username).toLowerCase()))return json({status:'unavailable'},200);
    let result;try{result=await usernameAction(uid,body.action,body.action==='own'?null:body.username);}catch{return json({error:'temporarily_unavailable'},503);}

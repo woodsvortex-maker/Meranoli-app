@@ -54,3 +54,21 @@ const req=(auth,body='{"action":"own"}')=>new Request('https://example.test/api/
 }
 
 console.log('Profile handler tests passed: ordering, malformed bearer, reserved names.');
+
+// 5. Username length and character rule: 1-30 chars, letters/numbers/periods/underscores. Invalid names never reach the RPC.
+{
+  let actionCalls=0;
+  const h=createProfileHandler(fakes({usernameAction:async()=>{actionCalls++;return {status:'available'};}}));
+  const bad=['','a'.repeat(31),'has space','emoji\u{1F600}','dash-name','slash/name'];
+  for(const name of bad){
+    const r=await h(req(GOOD,JSON.stringify({action:'availability',username:name})));
+    assert.equal(r.status,400,JSON.stringify(name));
+  }
+  const good=['a','a'.repeat(30),'Ab_c.d','user_name.1'];
+  for(const name of good){
+    const r=await h(req(GOOD,JSON.stringify({action:'availability',username:name})));
+    assert.equal(r.status,200,name);
+  }
+  assert.equal(actionCalls,good.length,'only valid names reach the RPC');
+}
+console.log('Username 1-30 rule tests passed.');
