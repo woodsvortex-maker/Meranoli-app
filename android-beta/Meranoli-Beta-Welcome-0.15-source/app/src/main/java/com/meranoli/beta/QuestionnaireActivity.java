@@ -87,7 +87,7 @@ public final class QuestionnaireActivity extends Activity {
     Button skip=action("Skip",false);skip.setOnClickListener(v->{answers.get(step).clear();persist();next();});footer.addView(skip,new LinearLayout.LayoutParams(dp(58),dp(48)));
     View space=new View(this);footer.addView(space,new LinearLayout.LayoutParams(0,1,1));
     Button next=action(step==3?"Done":"Next",true);next.setOnClickListener(v->next());footer.addView(next,new LinearLayout.LayoutParams(dp(84),dp(48)));card.addView(footer);
-    setContentView(root);root.requestApplyInsets();
+    Fonts.setContentView(this,root);root.requestApplyInsets();
   }
   private StateListDrawable circleSelector(){StateListDrawable s=new StateListDrawable();s.addState(new int[]{android.R.attr.state_checked},new Circle(true));s.addState(new int[]{},new Circle(false));return s;}
   private final class Circle extends Drawable {final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);final boolean checked;Circle(boolean c){checked=c;}@Override public int getIntrinsicWidth(){return dp(28);}@Override public int getIntrinsicHeight(){return dp(28);}@Override public void draw(Canvas c){float x=getBounds().centerX(),y=getBounds().centerY(),r=dp(8);p.setColor(INK);p.setStrokeWidth(dp(1.4f));p.setStyle(Paint.Style.STROKE);c.drawCircle(x,y,r,p);if(checked){p.setStyle(Paint.Style.FILL);c.drawCircle(x,y,dp(4.5f),p);}}@Override public void setAlpha(int alpha){p.setAlpha(alpha);}@Override public void setColorFilter(android.graphics.ColorFilter f){p.setColorFilter(f);}@Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}}

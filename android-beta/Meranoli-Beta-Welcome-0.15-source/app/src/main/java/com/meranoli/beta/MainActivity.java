@@ -66,7 +66,7 @@ public final class MainActivity extends Activity {
     introButton.setBackgroundColor(Color.TRANSPARENT);introButton.setElevation(0);introButton.setMinHeight(0);introButton.setMinimumHeight(0);
     introButton.setMinWidth(0);introButton.setMinimumWidth(0);introButton.setPadding(0,0,0,0);introButton.setVisibility(View.GONE);
     introButton.setOnClickListener(v->startFirstRunSurvey());container.addView(introButton,new FrameLayout.LayoutParams(1,1));
-    setContentView(container);
+    Fonts.setContentView(this,container);
     if(state!=null){String s=state.getString("page");selected=state.getInt("selected",-1);if("welcome".equals(s)||"introduction".equals(s)||"settings".equals(s)||"question".equals(s)){show(s);return;}if("question_external".equals(s)){show("welcome");return;}if("loading".equals(s)){startLoading();return;}}
   }
   @Override protected void onSaveInstanceState(Bundle out){out.putString("page",page);out.putInt("selected",selected);super.onSaveInstanceState(out);}

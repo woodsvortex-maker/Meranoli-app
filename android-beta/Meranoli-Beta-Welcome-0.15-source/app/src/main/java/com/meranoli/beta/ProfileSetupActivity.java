@@ -48,7 +48,7 @@ public final class ProfileSetupActivity extends Activity {
   FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();if(u==null||!u.isEmailVerified()){new AlertDialog.Builder(this).setMessage("Sign in with a verified Beta account to set up a profile.").setPositiveButton("OK",(d,w)->finish()).setOnCancelListener(d->finish()).show();return;}
   ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BACK);scroll.setFillViewport(true);
   scroll.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i.consumeSystemWindowInsets();});
-  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(28),dp(22),dp(28),dp(28));scroll.addView(root);setContentView(scroll);
+  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(28),dp(22),dp(28),dp(28));scroll.addView(root);Fonts.setContentView(this,scroll);
   TextView close=text("✕  Close",16,INK);close.setGravity(Gravity.END);close.setOnClickListener(v->finish());root.addView(close);space(root,14);
   TextView step=text("PROFILE SETUP",14,INK);step.setTypeface(null,Typeface.BOLD);root.addView(step);space(root,16);
   TextView title=text("Make it yours",30,INK);root.addView(title);space(root,24);

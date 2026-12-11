@@ -48,7 +48,7 @@ public final class SocialPreviewActivity extends Activity {
     root.setOnApplyWindowInsetsListener((v,in)->{v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in.consumeSystemWindowInsets();});
     body=column();root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
     if(p.equals("feed"))feed();else if(p.equals("reels"))reels();else if(p.equals("profile"))profile();else posts();
-    if(!p.equals("feed"))root.addView(nav(),new LinearLayout.LayoutParams(-1,d(64)));setContentView(root);
+    if(!p.equals("feed"))root.addView(nav(),new LinearLayout.LayoutParams(-1,d(64)));Fonts.setContentView(this,root);
   }
   private View nav(){
     LinearLayout bar=row();bar.setPadding(d(12),d(3),d(12),d(3));bar.setBackgroundColor(BLACK);

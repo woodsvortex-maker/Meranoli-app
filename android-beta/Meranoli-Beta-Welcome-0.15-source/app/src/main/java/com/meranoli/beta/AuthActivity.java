@@ -113,7 +113,7 @@ public final class AuthActivity extends Activity {
         deleteAccount=new Button(this);deleteAccount.setText("Delete my Beta account");deleteAccount.setTextColor(WHITE);deleteAccount.setAllCaps(false);deleteAccount.setBackground(bg(0xff482d29,24));space(root,12);root.addView(deleteAccount,new LinearLayout.LayoutParams(-1,dp(48)));deleteAccount.setOnClickListener(v->confirmDelete(deleteAccount));
         signOut.setOnClickListener(v->signOut());
         action.setOnClickListener(v->{if(mode.equals("google"))google();else email();});
-        setContentView(scroll);
+        Fonts.setContentView(this,scroll);
         FirebaseUser current=auth.getCurrentUser();status.setText(current==null?"Not signed in.":"Signed in to the Beta project.");
     }
     private void space(LinearLayout l,int n){l.addView(new View(this),new LinearLayout.LayoutParams(1,dp(n)));}
