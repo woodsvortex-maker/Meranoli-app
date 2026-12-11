@@ -63,7 +63,7 @@ public final class QuestionnaireActivity extends Activity {
     LinearLayout progress=new LinearLayout(this);progress.setGravity(Gravity.CENTER_VERTICAL);progress.setOrientation(LinearLayout.HORIZONTAL);
     for(int i=0;i<4;i++){View bar=new View(this);bar.setBackground(round(i<=step?INK:0xffd8d2c9,3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(26),dp(3));p.rightMargin=dp(7);progress.addView(bar,p);}
     header.addView(progress,new LinearLayout.LayoutParams(0,dp(48),1));Button close=action("×",false);close.setTextSize(25);close.setContentDescription("Close questionnaire");close.setOnClickListener(v->{if(getIntent().getBooleanExtra("onboarding",false))finish();else finishSurvey();});header.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));card.addView(header);
-    ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.setClipToPadding(false);scroll.setVerticalScrollBarEnabled(true);
+    ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.setClipToPadding(false);scroll.setVerticalScrollBarEnabled(false);
     LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(0,dp(12),0,dp(12));
     TextView number=text(String.format(java.util.Locale.ROOT,"QUESTION %02d",step+1),12,INK);number.setTypeface(Typeface.DEFAULT,Typeface.BOLD);body.addView(number);
     TextView title=text(TITLES[step],24,INK);title.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));LinearLayout.LayoutParams titlep=new LinearLayout.LayoutParams(-1,-2);titlep.topMargin=dp(14);body.addView(title,titlep);

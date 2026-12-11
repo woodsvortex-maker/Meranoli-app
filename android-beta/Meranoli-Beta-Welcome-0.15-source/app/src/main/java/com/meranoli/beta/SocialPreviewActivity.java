@@ -45,10 +45,11 @@ public final class SocialPreviewActivity extends Activity {
   private ImageView image(String asset,int radius){ImageView v=new ImageView(this);try(InputStream in=getAssets().open(asset)){v.setImageDrawable(Drawable.createFromStream(in,null));}catch(Exception e){v.setBackgroundColor(SURF);}v.setScaleType(ImageView.ScaleType.CENTER_CROP);if(radius>0){v.setBackground(shape(0xff292722,radius,0));v.setClipToOutline(true);}return v;}
   private void render(String p){
     page=p;root=column();root.setBackgroundColor(BLACK);
-    root.setOnApplyWindowInsetsListener((v,in)->{v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in.consumeSystemWindowInsets();});
+    root.setOnApplyWindowInsetsListener((v,in)->{v.setPadding(in.getSystemWindowInsetLeft(),p.equals("messages")?0:in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in.consumeSystemWindowInsets();});
     body=column();root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
     if(p.equals("feed"))feed();else if(p.equals("reels"))reels();else if(p.equals("profile"))profile();else if(p.equals("messages"))messages();else if(p.equals("chat"))chat();else posts();
-    if(!p.equals("chat"))root.addView(nav(),new LinearLayout.LayoutParams(-1,d(64)));Fonts.setContentView(this,root);
+    if(!p.equals("chat"))root.addView(nav(),new LinearLayout.LayoutParams(-1,d(64)));
+    if(p.equals("messages")){getWindow().setStatusBarColor(0xff53463c);View dv=getWindow().getDecorView();dv.setSystemUiVisibility(dv.getSystemUiVisibility()&~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);}else{AppTheme.applyWindow(this,BLACK);}Fonts.setContentView(this,root);
   }
   private View nav(){
     boolean dk=page.equals("reels");int barBg=dk?0xff060706:BLACK;int fg=dk?AppTheme.PHOTO_TEXT:WHITE;int onFg=dk?0xff060706:BLACK;LinearLayout bar=row();bar.setPadding(d(12),d(4),d(12),d(4));bar.setBackgroundColor(barBg);
@@ -210,11 +211,12 @@ public final class SocialPreviewActivity extends Activity {
     for(int r=0;r<3;r++){LinearLayout gr=row();for(int c=0;c<3;c++){LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(0,d(124),1);gp.setMargins(d(1),d(1),d(1),d(1));gr.addView(image(grid[r*3+c],0),gp);}gridBox.addView(gr);}
     wrap.addView(gridBox,new LinearLayout.LayoutParams(-1,-2));
   }
+  private int statusBarHeight(){int id=getResources().getIdentifier("status_bar_height","dimen","android");return id>0?getResources().getDimensionPixelSize(id):d(24);}
   /** Messages list, laid out like the approved reference (gradient header, story row, list with online dots), in app colours. Sample data only. */
   private void messages(){
     body.setBackgroundColor(BLACK);
     ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(0,0,0,d(24));sc.addView(wrap);
-    LinearLayout header=column();header.setPadding(d(18),d(16),d(18),d(40));
+    LinearLayout header=column();header.setPadding(d(18),statusBarHeight()+d(12),d(18),d(56));
     GradientDrawable hbg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xff53463c,0xff302d29});
     float r=d(28);hbg.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});header.setBackground(hbg);
     LinearLayout top=row();
@@ -251,7 +253,7 @@ public final class SocialPreviewActivity extends Activity {
       TextView nm=strong(names[i],16,WHITE);mid.addView(nm);
       TextView pv=text(last[i],14,unread[i]?WHITE:MUTED);pv.setMaxLines(1);mid.addView(pv);
       row.addView(mid,new LinearLayout.LayoutParams(0,-2,1));
-      LinearLayout end=column();end.setGravity(Gravity.END);end.addView(text(times[i],12,MUTED));
+      LinearLayout end=column();end.setGravity(Gravity.END);end.setMinimumWidth(d(72));TextView tt=text(times[i],12,MUTED);tt.setSingleLine(true);end.addView(tt);
       if(unread[i]){View dot=new View(this);dot.setBackground(shape(BEIGE,5,0));end.addView(dot,new LinearLayout.LayoutParams(d(10),d(10)));}
       row.addView(end,new LinearLayout.LayoutParams(-2,-2));
       row.setOnClickListener(v->render("chat"));

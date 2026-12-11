@@ -13,7 +13,7 @@ final class AttributionIcons {
       R.drawable.survey_openai,
       R.drawable.attribution_color_claude,
       R.drawable.attribution_color_googlegemini,
-      R.drawable.attribution_family_friends,
+      R.drawable.ph_users_ink,
       0, 0
   };
   private AttributionIcons() {}
