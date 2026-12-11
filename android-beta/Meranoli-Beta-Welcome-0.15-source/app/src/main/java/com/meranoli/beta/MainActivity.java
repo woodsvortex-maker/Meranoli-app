@@ -65,7 +65,7 @@ public final class MainActivity extends Activity {
     introButton=new Button(this);introButton.setText("");introButton.setContentDescription("Get started");
     introButton.setBackgroundColor(Color.TRANSPARENT);introButton.setElevation(0);introButton.setMinHeight(0);introButton.setMinimumHeight(0);
     introButton.setMinWidth(0);introButton.setMinimumWidth(0);introButton.setPadding(0,0,0,0);introButton.setVisibility(View.GONE);
-    introButton.setOnClickListener(v->show("welcome"));container.addView(introButton,new FrameLayout.LayoutParams(1,1));
+    introButton.setOnClickListener(v->startFirstRunSurvey());container.addView(introButton,new FrameLayout.LayoutParams(1,1));
     setContentView(container);
     if(state!=null){String s=state.getString("page");selected=state.getInt("selected",-1);if("welcome".equals(s)||"introduction".equals(s)||"settings".equals(s)||"question".equals(s)){show(s);return;}if("question_external".equals(s)){show("welcome");return;}if("loading".equals(s)){startLoading();return;}}
   }
@@ -88,7 +88,9 @@ public final class MainActivity extends Activity {
     if("question".equals(p)){page="question_external";startActivityForResult(new Intent(this,QuestionnaireActivity.class),501);return;}
     page=p;preview.load(p);setWelcomeTargets("welcome".equals(p));introButton.setVisibility("introduction".equals(p)?View.VISIBLE:View.GONE);
   }
-  @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){super.onActivityResult(requestCode,resultCode,data);if(requestCode==501)startLoading();}
+  @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){super.onActivityResult(requestCode,resultCode,data);if(requestCode==501)startLoading();if(requestCode==502){show("welcome");auth("signup");}}
+  /** First run: intro -> optional questions -> sign-up. Closing the questions early still goes to sign-up. */
+  private void startFirstRunSurvey(){page="question_external";startActivityForResult(new Intent(this,QuestionnaireActivity.class),502);}
   private void afterSplash(){
     android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);
     boolean signedIn=false;try{signedIn=FirebaseAuth.getInstance().getCurrentUser()!=null;}catch(Exception e){android.util.Log.w("MeranoliIntro","Could not inspect local sign-in state",e);}
@@ -127,7 +129,7 @@ public final class MainActivity extends Activity {
     }
     void load(String p){
       if(image!=null){image.recycle();image=null;}
-      setContentDescription(p.equals("introduction")?"Welcome to Meranoli Beta. Find your people. Share your world.":null);
+      setContentDescription(p.equals("introduction")?"Meranoli Beta. Meet your people. Share what matters.":null);
       if(p.equals("welcome")||p.equals("settings")||p.equals("introduction")){
         String asset=p.equals("welcome")?"welcome_cinematic_social.png":p.equals("introduction")?"onboarding_intro_approved.png":"settings.png";
         try(InputStream in=getAssets().open(asset)){image=BitmapFactory.decodeStream(in);}catch(Exception e){new AlertDialog.Builder(MainActivity.this).setMessage("The preview image could not be loaded.").setPositiveButton("OK",null).show();}
