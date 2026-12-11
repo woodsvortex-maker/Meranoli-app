@@ -116,15 +116,50 @@ public final class SocialPreviewActivity extends Activity {
     actions.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
     actions.addView(icon(R.drawable.ph_bookmark_simple,"Save",WHITE,0x00000000,()->info("Saving is not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     card.addView(actions);
-    TextView cap=text(caption,14,WHITE);cap.setPadding(d(12),d(2),0,0);card.addView(cap);
+    TextView likes=strong("1,204 likes",14,WHITE);likes.setPadding(d(12),d(4),0,0);card.addView(likes);
+    android.text.SpannableString cs=new android.text.SpannableString(name+" "+caption);cs.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),0,name.length(),0);
+    TextView cap=text("",14,WHITE);cap.setText(cs);cap.setPadding(d(12),d(4),d(12),0);card.addView(cap);
+    TextView all=text("View all 56 comments",13,MUTED);all.setPadding(d(12),d(6),0,0);all.setOnClickListener(v->comments());card.addView(all);
+    TextView when=text("2 HOURS AGO",11,MUTED);when.setPadding(d(12),d(6),0,0);card.addView(when);
     return card;
   }
+  /** Reels follow the Instagram reels layout: full-screen still, top bar, right action column, creator row, caption, audio line. Still images only. */
   private void reels(){
-    FrameLayout f=new FrameLayout(this);body.addView(f,new LinearLayout.LayoutParams(-1,-1));f.addView(image("sample_forest.jpg",0),new FrameLayout.LayoutParams(-1,-1));View shade=new View(this);shade.setBackground(fade());f.addView(shade,new FrameLayout.LayoutParams(-1,-1));LinearLayout over=column();over.setPadding(d(18),d(16),d(18),d(12));f.addView(over,new FrameLayout.LayoutParams(-1,-1));
-    LinearLayout top=row();top.addView(icon(R.drawable.ph_arrow_left,"Back to feed",AppTheme.PHOTO_TEXT,0x88403b35,()->render("feed")),new LinearLayout.LayoutParams(d(48),d(48)));TextView label=strong("REELS · STILL PREVIEW",12,AppTheme.PHOTO_TEXT);label.setPadding(d(12),0,0,0);top.addView(label,new LinearLayout.LayoutParams(0,d(48),1));top.addView(icon(R.drawable.ph_speaker_high,"Sound",AppTheme.PHOTO_TEXT,0x88403b35,()->info("This is a still image, not a video or audio player.")),new LinearLayout.LayoutParams(d(48),d(48)));over.addView(top);over.addView(new View(this),new LinearLayout.LayoutParams(1,0,1));TextView who=strong("Example profile  ›",16,AppTheme.PHOTO_TEXT);who.setOnClickListener(v->render("profile"));over.addView(who);space(over,10);over.addView(text("A quiet moment outdoors.",15,AppTheme.PHOTO_TEXT));space(over,14);
-    LinearLayout acts=row();acts.addView(icon(R.drawable.ph_heart,"Like",AppTheme.PHOTO_TEXT,0x66403b35,()->info("Reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));LinearLayout.LayoutParams commentParams=new LinearLayout.LayoutParams(d(48),d(48));commentParams.leftMargin=d(6);acts.addView(icon(R.drawable.ph_chat_circle,"Comments",AppTheme.PHOTO_TEXT,0x66403b35,this::comments),commentParams);LinearLayout.LayoutParams shareParams=new LinearLayout.LayoutParams(d(48),d(48));shareParams.leftMargin=d(6);acts.addView(icon(R.drawable.ph_paper_plane_tilt,"Share",AppTheme.PHOTO_TEXT,0x66403b35,()->info("Sharing is not connected.")),shareParams);over.addView(acts);space(over,8);View line=new View(this);line.setBackgroundColor(BEIGE);over.addView(line,new LinearLayout.LayoutParams(-1,d(2)));space(over,6);over.addView(text("Still image · playback not connected",11,AppTheme.PHOTO_TEXT));
+    int PT=AppTheme.PHOTO_TEXT;
+    FrameLayout f=new FrameLayout(this);body.addView(f,new LinearLayout.LayoutParams(-1,-1));
+    f.addView(image("sample_forest.jpg",0),new FrameLayout.LayoutParams(-1,-1));
+    View shade=new View(this);shade.setBackground(fade());f.addView(shade,new FrameLayout.LayoutParams(-1,-1));
+    LinearLayout over=column();over.setPadding(d(14),d(12),d(14),d(14));f.addView(over,new FrameLayout.LayoutParams(-1,-1));
+    LinearLayout top=row();
+    top.addView(icon(R.drawable.ph_plus_square,"Create, not connected",PT,0x00000000,()->info("Creating reels is not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
+    TextView label=strong("Reels",18,PT);label.setGravity(Gravity.CENTER);top.addView(label,new LinearLayout.LayoutParams(0,d(44),1));
+    top.addView(icon(R.drawable.ph_speaker_high,"Sound, still image",PT,0x00000000,()->info("These reels are still sample images, not video.")),new LinearLayout.LayoutParams(d(44),d(44)));
+    over.addView(top);
+    over.addView(new View(this),new LinearLayout.LayoutParams(1,0,1));
+    LinearLayout bottom=row();bottom.setGravity(Gravity.BOTTOM);
+    LinearLayout left=column();left.setPadding(d(4),0,d(8),0);
+    LinearLayout creator=row();
+    creator.addView(image("sample_profile.jpg",18),new LinearLayout.LayoutParams(d(36),d(36)));
+    TextView who=strong("example.profile",14,PT);who.setPadding(d(10),0,d(10),0);who.setOnClickListener(v->render("profile"));creator.addView(who,new LinearLayout.LayoutParams(-2,-2));
+    creator.addView(chip("Follow",PT,0x00000000,PT,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(32)));
+    left.addView(creator);
+    space(left,10);
+    left.addView(text("A quiet moment outdoors.",14,PT));
+    space(left,8);
+    left.addView(text("♪  Original audio",12,PT));
+    bottom.addView(left,new LinearLayout.LayoutParams(0,-2,1));
+    LinearLayout right=column();right.setGravity(Gravity.CENTER);
+    String[][] acts={{"ph_heart","1.2K","Like"},{"ph_chat_circle","128","Comments"},{"ph_paper_plane_tilt","96","Share"},{"ph_bookmark_simple","34","Save"},{"ph_dots_three","","More"}};
+    for(String[] ac:acts){
+      int res=ac[0].equals("ph_heart")?R.drawable.ph_heart:ac[0].equals("ph_chat_circle")?R.drawable.ph_chat_circle:ac[0].equals("ph_paper_plane_tilt")?R.drawable.ph_paper_plane_tilt:ac[0].equals("ph_bookmark_simple")?R.drawable.ph_bookmark_simple:R.drawable.ph_dots_three;
+      Runnable act=ac[2].equals("Comments")?this::comments:()->info(ac[2]+" is not connected in this design preview.");
+      right.addView(icon(res,ac[2],PT,0x00000000,act),new LinearLayout.LayoutParams(d(48),d(48)));
+      if(!ac[1].isEmpty()){TextView c=text(ac[1],12,PT);c.setGravity(Gravity.CENTER);right.addView(c);}
+    }
+    bottom.addView(right,new LinearLayout.LayoutParams(-2,-2));
+    over.addView(bottom);
+    space(over,6);
   }
-  /** Profile follows the approved reference layout: cover, avatar, name, stats, actions, tabs, post grid. Sample content only. */
   private void profile(){
     body.setBackgroundColor(BLACK);
     ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();sc.addView(wrap);
@@ -179,7 +214,7 @@ public final class SocialPreviewActivity extends Activity {
   private void messages(){
     body.setBackgroundColor(BLACK);
     ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(0,0,0,d(24));sc.addView(wrap);
-    LinearLayout header=column();header.setPadding(d(18),d(16),d(18),d(20));
+    LinearLayout header=column();header.setPadding(d(18),d(16),d(18),d(40));
     GradientDrawable hbg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xff53463c,0xff302d29});
     float r=d(28);hbg.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});header.setBackground(hbg);
     LinearLayout top=row();
