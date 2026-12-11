@@ -23,7 +23,7 @@ import java.io.InputStream;
 
 /** Offline sample navigation and layout study. No social data is stored or sent. */
 public final class SocialPreviewActivity extends Activity {
-  private static final int BLACK=0xff090a0a, INK=0xff181613, WHITE=0xfff8f4ec, MUTED=0xffa99b8e, BEIGE=0xffcdb49e, PAPER=0xfff7f4ef;
+  private static final int BLACK=0xff060706, INK=0xff181613, WHITE=0xfff8f4ec, MUTED=0xffa99b8e, BEIGE=0xffcdb49e, PAPER=0xfff7f4ef;
   private LinearLayout root,body; private String page="feed";
   private int d(float n){return (int)(getResources().getDisplayMetrics().density*n+.5f);}
   @Override public void onCreate(Bundle s){super.onCreate(s);getWindow().getDecorView().setSystemUiVisibility(0);getWindow().setStatusBarColor(BLACK);getWindow().setNavigationBarColor(BLACK);if(s!=null)page=s.getString("page","feed");render(page);}
