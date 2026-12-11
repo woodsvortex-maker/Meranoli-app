@@ -23,10 +23,14 @@ import java.io.InputStream;
 
 /** Offline sample navigation and layout study. No social data is stored or sent. */
 public final class SocialPreviewActivity extends Activity {
-  private static final int BLACK=0xff060706, INK=0xff181613, WHITE=0xfff8f4ec, MUTED=0xffa99b8e, BEIGE=0xffcdb49e, PAPER=0xfff7f4ef;
+  private int BLACK, INK, WHITE, MUTED, BEIGE, PAPER, SURF;
+  private String themeMode;
+  /** Reads the theme and sets colours. Dark text colours on beige fills stay fixed. */
+  private void loadPalette(){BLACK=AppTheme.bg(this);WHITE=AppTheme.text(this);MUTED=AppTheme.muted(this);SURF=AppTheme.surface(this);INK=AppTheme.ON_BEIGE;BEIGE=AppTheme.BEIGE;PAPER=BLACK;themeMode=AppTheme.mode(this);}
+  @Override protected void onResume(){super.onResume();if(themeMode!=null&&!themeMode.equals(AppTheme.mode(this)))recreate();}
   private LinearLayout root,body; private String page="feed";
   private int d(float n){return (int)(getResources().getDisplayMetrics().density*n+.5f);}
-  @Override public void onCreate(Bundle s){super.onCreate(s);getWindow().getDecorView().setSystemUiVisibility(0);getWindow().setStatusBarColor(BLACK);getWindow().setNavigationBarColor(BLACK);if(s!=null)page=s.getString("page","feed");render(page);}
+  @Override public void onCreate(Bundle s){super.onCreate(s);loadPalette();AppTheme.applyWindow(this,BLACK);if(s!=null)page=s.getString("page","feed");render(page);}
   @Override protected void onSaveInstanceState(Bundle b){b.putString("page",page);super.onSaveInstanceState(b);}
   private GradientDrawable shape(int c,int r,int border){GradientDrawable b=new GradientDrawable();b.setColor(c);b.setCornerRadius(d(r));if(border!=0)b.setStroke(d(1),border);return b;}
   private GradientDrawable fade(){return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x22000000,0x00000000,0x15000000,0xdd000000});}
@@ -38,7 +42,7 @@ public final class SocialPreviewActivity extends Activity {
   private ImageButton icon(int resource,String description,int tint,int fill,Runnable action){ImageButton v=new ImageButton(this);v.setImageResource(resource);v.setColorFilter(tint);v.setContentDescription(description);v.setScaleType(ImageView.ScaleType.CENTER_INSIDE);v.setPadding(d(12),d(12),d(12),d(12));v.setBackground(shape(fill,24,0));v.setOnClickListener(w->action.run());return v;}
   private void info(String s){new android.app.AlertDialog.Builder(this).setTitle("Design preview").setMessage(s).setPositiveButton("OK",null).show();}
   private void space(LinearLayout l,int h){l.addView(new View(this),new LinearLayout.LayoutParams(1,d(h)));}
-  private ImageView image(String asset,int radius){ImageView v=new ImageView(this);try(InputStream in=getAssets().open(asset)){v.setImageDrawable(Drawable.createFromStream(in,null));}catch(Exception e){v.setBackgroundColor(0xff302d29);}v.setScaleType(ImageView.ScaleType.CENTER_CROP);if(radius>0){v.setBackground(shape(0xff292722,radius,0));v.setClipToOutline(true);}return v;}
+  private ImageView image(String asset,int radius){ImageView v=new ImageView(this);try(InputStream in=getAssets().open(asset)){v.setImageDrawable(Drawable.createFromStream(in,null));}catch(Exception e){v.setBackgroundColor(SURF);}v.setScaleType(ImageView.ScaleType.CENTER_CROP);if(radius>0){v.setBackground(shape(0xff292722,radius,0));v.setClipToOutline(true);}return v;}
   private void render(String p){
     page=p;root=column();root.setBackgroundColor(BLACK);
     root.setOnApplyWindowInsetsListener((v,in)->{v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in.consumeSystemWindowInsets();});
@@ -47,7 +51,7 @@ public final class SocialPreviewActivity extends Activity {
     if(!p.equals("chat"))root.addView(nav(),new LinearLayout.LayoutParams(-1,d(64)));Fonts.setContentView(this,root);
   }
   private View nav(){
-    LinearLayout bar=row();bar.setPadding(d(12),d(4),d(12),d(4));bar.setBackgroundColor(BLACK);
+    boolean dk=page.equals("reels");int barBg=dk?0xff060706:BLACK;int fg=dk?AppTheme.PHOTO_TEXT:WHITE;int onFg=dk?0xff060706:BLACK;LinearLayout bar=row();bar.setPadding(d(12),d(4),d(12),d(4));bar.setBackgroundColor(barBg);
     int[] icons={R.drawable.ph_house,R.drawable.ph_magnifying_glass,R.drawable.ph_film_strip,R.drawable.ph_heart,R.drawable.ph_user_circle};
     String[] names={"Feed","Search","Reels","Activity","Profile"};
     int[] fills={R.drawable.ph_house_fill,0,R.drawable.ph_film_strip_fill,R.drawable.ph_heart_fill,R.drawable.ph_user_circle_fill};
@@ -55,8 +59,8 @@ public final class SocialPreviewActivity extends Activity {
     for(int i=0;i<5;i++){
       final int idx=i;final String p=pages[i];
       boolean active=!p.isEmpty()&&(page.equals(p)||(p.equals("profile")&&page.equals("posts")));
-      int tint=active?INK:WHITE;
-      FrameLayout item=new FrameLayout(this);item.setBackground(shape(active?WHITE:0x00000000,22,0));
+      int tint=active?onFg:fg;
+      FrameLayout item=new FrameLayout(this);item.setBackground(shape(active?fg:0x00000000,22,0));
       item.setContentDescription(names[i]+(active?", selected":""));item.setFocusable(true);
       ImageView symbol=new ImageView(this);symbol.setImageResource(active&&fills[i]!=0?fills[i]:icons[i]);symbol.setColorFilter(tint);symbol.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
       item.addView(symbol,new FrameLayout.LayoutParams(d(26),d(26),Gravity.CENTER));
@@ -71,9 +75,9 @@ public final class SocialPreviewActivity extends Activity {
   private void feed(){
     body.setBackgroundColor(BLACK);
     LinearLayout header=row();header.setPadding(d(16),d(10),d(16),d(6));
-    header.addView(icon(R.drawable.ph_plus_square,"Create post, not connected",WHITE,0xff302d29,()->info("Creating posts is not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    header.addView(icon(R.drawable.ph_plus_square,"Create post, not connected",WHITE,SURF,()->info("Creating posts is not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
     TextView brand=strong("Meranoli",20,WHITE);brand.setGravity(Gravity.CENTER);header.addView(brand,new LinearLayout.LayoutParams(0,d(48),1));
-    header.addView(icon(R.drawable.ph_paper_plane_tilt,"Messages",WHITE,0xff302d29,()->render("messages")),new LinearLayout.LayoutParams(d(48),d(48)));
+    header.addView(icon(R.drawable.ph_paper_plane_tilt,"Messages",WHITE,SURF,()->render("messages")),new LinearLayout.LayoutParams(d(48),d(48)));
     body.addView(header);
     ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(d(16),d(8),d(16),d(24));sc.addView(wrap);
     LinearLayout stories=row();String[] names={"Irma","Amanda","Luiz","Nina","Izza"};String[] pics={"sample_profile.jpg","sample_feed.jpg","sample_forest.jpg","sample_profile.jpg","sample_feed.jpg"};
@@ -100,7 +104,7 @@ public final class SocialPreviewActivity extends Activity {
     head.addView(chip("Follow",WHITE,0x00000000,WHITE,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(34)));
     head.addView(icon(R.drawable.ph_dots_three,"More options",WHITE,0x00000000,()->info("Example profile, not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     card.addView(head);
-    FrameLayout photo=new FrameLayout(this);photo.setBackground(shape(0xff302d29,22,0));photo.setClipToOutline(true);photo.addView(image(asset,0),new FrameLayout.LayoutParams(-1,-1));
+    FrameLayout photo=new FrameLayout(this);photo.setBackground(shape(SURF,22,0));photo.setClipToOutline(true);photo.addView(image(asset,0),new FrameLayout.LayoutParams(-1,-1));
     card.addView(photo,new LinearLayout.LayoutParams(-1,photoHeight));
     LinearLayout dots=row();dots.setGravity(Gravity.CENTER);dots.setPadding(0,d(10),0,0);
     for(int i=0;i<3;i++){View dot=new View(this);dot.setBackground(shape(i==0?WHITE:0xff53463c,3,0));LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(d(6),d(6));if(i>0)dp.leftMargin=d(5);dots.addView(dot,dp);}
@@ -117,8 +121,8 @@ public final class SocialPreviewActivity extends Activity {
   }
   private void reels(){
     FrameLayout f=new FrameLayout(this);body.addView(f,new LinearLayout.LayoutParams(-1,-1));f.addView(image("sample_forest.jpg",0),new FrameLayout.LayoutParams(-1,-1));View shade=new View(this);shade.setBackground(fade());f.addView(shade,new FrameLayout.LayoutParams(-1,-1));LinearLayout over=column();over.setPadding(d(18),d(16),d(18),d(12));f.addView(over,new FrameLayout.LayoutParams(-1,-1));
-    LinearLayout top=row();top.addView(icon(R.drawable.ph_arrow_left,"Back to feed",WHITE,0x88403b35,()->render("feed")),new LinearLayout.LayoutParams(d(48),d(48)));TextView label=strong("REELS · STILL PREVIEW",12,WHITE);label.setPadding(d(12),0,0,0);top.addView(label,new LinearLayout.LayoutParams(0,d(48),1));top.addView(icon(R.drawable.ph_speaker_high,"Sound",WHITE,0x88403b35,()->info("This is a still image, not a video or audio player.")),new LinearLayout.LayoutParams(d(48),d(48)));over.addView(top);over.addView(new View(this),new LinearLayout.LayoutParams(1,0,1));TextView who=strong("Example profile  ›",16,WHITE);who.setOnClickListener(v->render("profile"));over.addView(who);space(over,10);over.addView(text("A quiet moment outdoors.",15,WHITE));space(over,14);
-    LinearLayout acts=row();acts.addView(icon(R.drawable.ph_heart,"Like",WHITE,0x66403b35,()->info("Reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));LinearLayout.LayoutParams commentParams=new LinearLayout.LayoutParams(d(48),d(48));commentParams.leftMargin=d(6);acts.addView(icon(R.drawable.ph_chat_circle,"Comments",WHITE,0x66403b35,this::comments),commentParams);LinearLayout.LayoutParams shareParams=new LinearLayout.LayoutParams(d(48),d(48));shareParams.leftMargin=d(6);acts.addView(icon(R.drawable.ph_paper_plane_tilt,"Share",WHITE,0x66403b35,()->info("Sharing is not connected.")),shareParams);over.addView(acts);space(over,8);View line=new View(this);line.setBackgroundColor(BEIGE);over.addView(line,new LinearLayout.LayoutParams(-1,d(2)));space(over,6);over.addView(text("Still image · playback not connected",11,WHITE));
+    LinearLayout top=row();top.addView(icon(R.drawable.ph_arrow_left,"Back to feed",AppTheme.PHOTO_TEXT,0x88403b35,()->render("feed")),new LinearLayout.LayoutParams(d(48),d(48)));TextView label=strong("REELS · STILL PREVIEW",12,AppTheme.PHOTO_TEXT);label.setPadding(d(12),0,0,0);top.addView(label,new LinearLayout.LayoutParams(0,d(48),1));top.addView(icon(R.drawable.ph_speaker_high,"Sound",AppTheme.PHOTO_TEXT,0x88403b35,()->info("This is a still image, not a video or audio player.")),new LinearLayout.LayoutParams(d(48),d(48)));over.addView(top);over.addView(new View(this),new LinearLayout.LayoutParams(1,0,1));TextView who=strong("Example profile  ›",16,AppTheme.PHOTO_TEXT);who.setOnClickListener(v->render("profile"));over.addView(who);space(over,10);over.addView(text("A quiet moment outdoors.",15,AppTheme.PHOTO_TEXT));space(over,14);
+    LinearLayout acts=row();acts.addView(icon(R.drawable.ph_heart,"Like",AppTheme.PHOTO_TEXT,0x66403b35,()->info("Reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));LinearLayout.LayoutParams commentParams=new LinearLayout.LayoutParams(d(48),d(48));commentParams.leftMargin=d(6);acts.addView(icon(R.drawable.ph_chat_circle,"Comments",AppTheme.PHOTO_TEXT,0x66403b35,this::comments),commentParams);LinearLayout.LayoutParams shareParams=new LinearLayout.LayoutParams(d(48),d(48));shareParams.leftMargin=d(6);acts.addView(icon(R.drawable.ph_paper_plane_tilt,"Share",AppTheme.PHOTO_TEXT,0x66403b35,()->info("Sharing is not connected.")),shareParams);over.addView(acts);space(over,8);View line=new View(this);line.setBackgroundColor(BEIGE);over.addView(line,new LinearLayout.LayoutParams(-1,d(2)));space(over,6);over.addView(text("Still image · playback not connected",11,AppTheme.PHOTO_TEXT));
   }
   /** Profile follows the approved reference layout: cover, avatar, name, stats, actions, tabs, post grid. Sample content only. */
   private void profile(){
@@ -128,9 +132,9 @@ public final class SocialPreviewActivity extends Activity {
     cover.addView(image("sample_forest.jpg",0),new FrameLayout.LayoutParams(-1,-1));
     View shade=new View(this);shade.setBackground(fade());cover.addView(shade,new FrameLayout.LayoutParams(-1,-1));
     LinearLayout top=row();top.setPadding(d(14),d(12),d(14),0);
-    top.addView(icon(R.drawable.ph_arrow_left,"Back to feed",WHITE,0x88403b35,()->render("feed")),new LinearLayout.LayoutParams(d(44),d(44)));
+    top.addView(icon(R.drawable.ph_arrow_left,"Back to feed",AppTheme.PHOTO_TEXT,0x88403b35,()->render("feed")),new LinearLayout.LayoutParams(d(44),d(44)));
     top.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
-    top.addView(icon(R.drawable.ph_gear,"Settings, not connected",WHITE,0x88403b35,()->info("Settings are not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
+    top.addView(icon(R.drawable.ph_gear,"Settings, not connected",AppTheme.PHOTO_TEXT,0x88403b35,()->info("Settings are not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
     cover.addView(top,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
     FrameLayout ring=new FrameLayout(this);ring.setBackground(shape(BLACK,50,BEIGE));ring.setPadding(d(3),d(3),d(3),d(3));
     ring.addView(image("sample_profile.jpg",46),new FrameLayout.LayoutParams(d(88),d(88)));
@@ -150,7 +154,7 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout actions=row();
     actions.addView(chip("Follow",INK,BEIGE,0,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(0,d(44),1));
     LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(0,d(44),1);mp.leftMargin=d(10);
-    actions.addView(chip("Message",WHITE,0xff302d29,0,()->render("messages")),mp);
+    actions.addView(chip("Message",WHITE,SURF,0,()->render("messages")),mp);
     details.addView(actions);
     space(details,14);
     LinearLayout tabs=row();
@@ -180,25 +184,25 @@ public final class SocialPreviewActivity extends Activity {
     float r=d(28);hbg.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});header.setBackground(hbg);
     LinearLayout top=row();
     top.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
-    top.addView(icon(R.drawable.ph_pencil_simple,"New message, not connected",WHITE,0x33ffffff,()->info("New messages are not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
+    top.addView(icon(R.drawable.ph_pencil_simple,"New message, not connected",AppTheme.PHOTO_TEXT,0x33ffffff,()->info("New messages are not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
     header.addView(top);
-    TextView title=strong("Messages",26,WHITE);header.addView(title);
+    TextView title=strong("Messages",26,AppTheme.PHOTO_TEXT);header.addView(title);
     space(header,14);
     LinearLayout search=row();search.setPadding(d(14),0,d(14),0);search.setBackground(shape(0x33ffffff,16,0));search.setOnClickListener(v->info("Search is not connected in this design preview."));
-    ImageView glass=new ImageView(this);glass.setImageResource(R.drawable.ph_magnifying_glass);glass.setColorFilter(WHITE);search.addView(glass,new LinearLayout.LayoutParams(d(20),d(20)));
-    TextView hint=text("Search",15,WHITE);hint.setPadding(d(10),0,0,0);hint.setAlpha(0.8f);search.addView(hint,new LinearLayout.LayoutParams(0,d(44),1));
+    ImageView glass=new ImageView(this);glass.setImageResource(R.drawable.ph_magnifying_glass);glass.setColorFilter(AppTheme.PHOTO_TEXT);search.addView(glass,new LinearLayout.LayoutParams(d(20),d(20)));
+    TextView hint=text("Search",15,AppTheme.PHOTO_TEXT);hint.setPadding(d(10),0,0,0);hint.setAlpha(0.8f);search.addView(hint,new LinearLayout.LayoutParams(0,d(44),1));
     header.addView(search,new LinearLayout.LayoutParams(-1,d(44)));
     space(header,20);
     LinearLayout stories=row();
     LinearLayout add=column();add.setGravity(Gravity.CENTER);
     FrameLayout addCircle=new FrameLayout(this);addCircle.setBackground(shape(0x33ffffff,30,0));
-    ImageView plus=new ImageView(this);plus.setImageResource(R.drawable.ph_plus);plus.setColorFilter(WHITE);addCircle.addView(plus,new FrameLayout.LayoutParams(d(24),d(24),Gravity.CENTER));
+    ImageView plus=new ImageView(this);plus.setImageResource(R.drawable.ph_plus);plus.setColorFilter(AppTheme.PHOTO_TEXT);addCircle.addView(plus,new FrameLayout.LayoutParams(d(24),d(24),Gravity.CENTER));
     add.addView(addCircle,new LinearLayout.LayoutParams(d(60),d(60)));
-    TextView addLabel=text("Add",12,WHITE);addLabel.setGravity(Gravity.CENTER);add.addView(addLabel);
+    TextView addLabel=text("Add",12,AppTheme.PHOTO_TEXT);addLabel.setGravity(Gravity.CENTER);add.addView(addLabel);
     add.setOnClickListener(v->info("Adding people is not connected in this design preview."));
     stories.addView(add,new LinearLayout.LayoutParams(0,-2,1));
     String[] sn={"Adison","Charlie","James","Kira"};String[] sp={"sample_feed.jpg","sample_forest.jpg","sample_profile.jpg","sample_feed.jpg"};
-    for(int i=0;i<4;i++){LinearLayout item=column();item.setGravity(Gravity.CENTER);item.addView(image(sp[i],30),new LinearLayout.LayoutParams(d(60),d(60)));TextView l=text(sn[i],12,WHITE);l.setGravity(Gravity.CENTER);item.addView(l);item.setOnClickListener(v->render("chat"));stories.addView(item,new LinearLayout.LayoutParams(0,-2,1));}
+    for(int i=0;i<4;i++){LinearLayout item=column();item.setGravity(Gravity.CENTER);item.addView(image(sp[i],30),new LinearLayout.LayoutParams(d(60),d(60)));TextView l=text(sn[i],12,AppTheme.PHOTO_TEXT);l.setGravity(Gravity.CENTER);item.addView(l);item.setOnClickListener(v->render("chat"));stories.addView(item,new LinearLayout.LayoutParams(0,-2,1));}
     header.addView(stories);
     wrap.addView(header,new LinearLayout.LayoutParams(-1,-2));
     LinearLayout list=column();list.setPadding(d(18),d(12),d(18),0);
@@ -231,33 +235,33 @@ public final class SocialPreviewActivity extends Activity {
     head.addView(icon(R.drawable.ph_dots_three,"Chat options",WHITE,0x00000000,()->info("Chat options are not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
     body.addView(head);
     ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(d(14),d(8),d(14),d(12));sc.addView(wrap);
-    TextView day=text("Sample messages, not sent",12,MUTED);day.setGravity(Gravity.CENTER);day.setPadding(d(10),d(4),d(10),d(4));day.setBackground(shape(0xff302d29,12,0));
+    TextView day=text("Sample messages, not sent",12,MUTED);day.setGravity(Gravity.CENTER);day.setPadding(d(10),d(4),d(10),d(4));day.setBackground(shape(SURF,12,0));
     LinearLayout dayRow=row();dayRow.setGravity(Gravity.CENTER);dayRow.addView(day);wrap.addView(dayRow);space(wrap,12);
     bubble(wrap,"Hi, are we still on for this afternoon?",false);
     bubble(wrap,"Yes. I can bring the samples.",true);
     bubble(wrap,"Perfect. See you at the cafe.",false);
     bubble(wrap,"Sounds good.",true);
     LinearLayout input=row();input.setPadding(d(14),d(8),d(14),d(12));
-    TextView field=text("Message…",15,MUTED);field.setPadding(d(16),0,d(16),0);field.setBackground(shape(0xff302d29,22,0));field.setOnClickListener(v->info("Sending messages is not connected in this design preview."));
+    TextView field=text("Message…",15,MUTED);field.setPadding(d(16),0,d(16),0);field.setBackground(shape(SURF,22,0));field.setOnClickListener(v->info("Sending messages is not connected in this design preview."));
     input.addView(field,new LinearLayout.LayoutParams(0,d(46),1));
     input.addView(icon(R.drawable.ph_paper_plane_tilt,"Send, not connected",INK,BEIGE,()->info("Sending messages is not connected in this design preview.")),new LinearLayout.LayoutParams(d(46),d(46)));
     body.addView(input);
   }
   private void bubble(LinearLayout parent,String t,boolean mine){
-    TextView b=text(t,15,mine?INK:WHITE);b.setPadding(d(14),d(10),d(14),d(10));b.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels*0.72f));b.setBackground(shape(mine?BEIGE:0xff302d29,18,0));
+    TextView b=text(t,15,mine?INK:WHITE);b.setPadding(d(14),d(10),d(14),d(10));b.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels*0.72f));b.setBackground(shape(mine?BEIGE:SURF,18,0));
     LinearLayout r=row();
     if(mine){r.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));r.addView(b);}else{r.addView(b);r.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));}
     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=d(8);parent.addView(r,lp);
   }
   private void posts(){
-    ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(d(18),d(16),d(18),d(22));sc.addView(wrap);LinearLayout top=row();top.addView(icon(R.drawable.ph_arrow_left,"Back to profile",WHITE,0xff2a2723,()->render("profile")),new LinearLayout.LayoutParams(d(48),d(48)));TextView title=strong("Profile posts",17,WHITE);title.setGravity(Gravity.CENTER);top.addView(title,new LinearLayout.LayoutParams(0,d(48),1));top.addView(icon(R.drawable.ph_dots_three,"More options",WHITE,0xff2a2723,()->info("Example profile · not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));wrap.addView(top);space(wrap,18);
+    ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(d(18),d(16),d(18),d(22));sc.addView(wrap);LinearLayout top=row();top.addView(icon(R.drawable.ph_arrow_left,"Back to profile",WHITE,SURF,()->render("profile")),new LinearLayout.LayoutParams(d(48),d(48)));TextView title=strong("Profile posts",17,WHITE);title.setGravity(Gravity.CENTER);top.addView(title,new LinearLayout.LayoutParams(0,d(48),1));top.addView(icon(R.drawable.ph_dots_three,"More options",WHITE,SURF,()->info("Example profile · not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));wrap.addView(top);space(wrap,18);
     LinearLayout identity=column();identity.setGravity(Gravity.CENTER);identity.addView(image("sample_profile.jpg",50),new LinearLayout.LayoutParams(d(72),d(72)));space(identity,8);TextView name=strong("Example profile",18,WHITE);name.setGravity(Gravity.CENTER);identity.addView(name);TextView bio=text("A sample profile for this preview.",13,BEIGE);bio.setGravity(Gravity.CENTER);identity.addView(bio);space(identity,14);TextView stats=text("—  Posts       —  Followers       —  Following",13,WHITE);stats.setGravity(Gravity.CENTER);identity.addView(stats);space(identity,12);identity.addView(chip("Follow",WHITE,0x00000000,WHITE,()->info("Following is not connected.")),new LinearLayout.LayoutParams(d(140),d(48)));wrap.addView(identity);space(wrap,22);
     TextView notice=text("Example images · posts are not connected",12,MUTED);wrap.addView(notice);space(wrap,10);String[] assets={"sample_forest.jpg","sample_feed.jpg","sample_profile.jpg","sample_feed.jpg","sample_forest.jpg","sample_profile.jpg"};int index=0;for(int i=0;i<2;i++){LinearLayout row=row();for(int j=0;j<3;j++){ImageView im=image(assets[index++],10);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,d(120),1);if(j>0)p.leftMargin=d(5);row.addView(im,p);}wrap.addView(row);space(wrap,5);}
   }
   private void comments(){
-    Dialog dialog=new Dialog(this);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);LinearLayout sheet=column();sheet.setPadding(d(20),d(12),d(20),d(24));sheet.setBackground(shape(0xff191817,24,0xff514941));
-    View handle=new View(this);handle.setBackground(shape(BEIGE,2,0));LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(d(40),d(4));hp.gravity=Gravity.CENTER_HORIZONTAL;sheet.addView(handle,hp);LinearLayout head=row();head.addView(strong("Comments",19,WHITE),new LinearLayout.LayoutParams(0,d(50),1));head.addView(icon(R.drawable.ph_x,"Close comments",WHITE,0xff302d29,dialog::dismiss),new LinearLayout.LayoutParams(d(48),d(48)));sheet.addView(head);space(sheet,8);TextView input=text("Add a comment…",14,MUTED);input.setPadding(d(14),0,d(14),0);input.setBackground(shape(0xff302d29,16,0));input.setOnClickListener(v->info("Comments are not connected yet."));sheet.addView(input,new LinearLayout.LayoutParams(-1,d(48)));space(sheet,20);
-    TextView empty=strong("No comments yet",16,WHITE);sheet.addView(empty);space(sheet,8);sheet.addView(text("This is a shared layout preview. Comments and reactions are not connected.",14,BEIGE));space(sheet,18);LinearLayout reactions=row();reactions.addView(icon(R.drawable.ph_thumbs_up,"Thumbs up",WHITE,0xff302d29,()->info("Comment reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(d(48),d(48));bp.leftMargin=d(8);reactions.addView(icon(R.drawable.ph_thumbs_down,"Thumbs down",WHITE,0xff302d29,()->info("Comment reactions are not connected.")),bp);sheet.addView(reactions);
+    Dialog dialog=new Dialog(this);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);LinearLayout sheet=column();sheet.setPadding(d(20),d(12),d(20),d(24));sheet.setBackground(shape(BLACK,24,0xff514941));
+    View handle=new View(this);handle.setBackground(shape(BEIGE,2,0));LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(d(40),d(4));hp.gravity=Gravity.CENTER_HORIZONTAL;sheet.addView(handle,hp);LinearLayout head=row();head.addView(strong("Comments",19,WHITE),new LinearLayout.LayoutParams(0,d(50),1));head.addView(icon(R.drawable.ph_x,"Close comments",WHITE,SURF,dialog::dismiss),new LinearLayout.LayoutParams(d(48),d(48)));sheet.addView(head);space(sheet,8);TextView input=text("Add a comment…",14,MUTED);input.setPadding(d(14),0,d(14),0);input.setBackground(shape(SURF,16,0));input.setOnClickListener(v->info("Comments are not connected yet."));sheet.addView(input,new LinearLayout.LayoutParams(-1,d(48)));space(sheet,20);
+    TextView empty=strong("No comments yet",16,WHITE);sheet.addView(empty);space(sheet,8);sheet.addView(text("This is a shared layout preview. Comments and reactions are not connected.",14,BEIGE));space(sheet,18);LinearLayout reactions=row();reactions.addView(icon(R.drawable.ph_thumbs_up,"Thumbs up",WHITE,SURF,()->info("Comment reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(d(48),d(48));bp.leftMargin=d(8);reactions.addView(icon(R.drawable.ph_thumbs_down,"Thumbs down",WHITE,SURF,()->info("Comment reactions are not connected.")),bp);sheet.addView(reactions);
     dialog.setContentView(sheet);Window w=dialog.getWindow();if(w!=null){w.setBackgroundDrawableResource(android.R.color.transparent);w.setGravity(Gravity.BOTTOM);w.setLayout(WindowManager.LayoutParams.MATCH_PARENT,WindowManager.LayoutParams.WRAP_CONTENT);w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);WindowManager.LayoutParams a=w.getAttributes();a.dimAmount=.55f;w.setAttributes(a);}dialog.show();if(dialog.getWindow()!=null)dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,WindowManager.LayoutParams.WRAP_CONTENT);
   }
   @Override public void onBackPressed(){if(page.equals("posts"))render("profile");else if(page.equals("chat"))render("messages");else if(!page.equals("feed"))render("feed");else super.onBackPressed();}

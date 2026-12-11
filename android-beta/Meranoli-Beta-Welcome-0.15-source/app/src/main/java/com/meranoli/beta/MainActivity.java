@@ -75,7 +75,7 @@ public final class MainActivity extends Activity {
   private void showBetaMenu(){
     new AlertDialog.Builder(this).setTitle("Meranoli Beta previews")
       .setItems(new String[]{"Settings", "Social design preview", "Preview welcome introduction", "Replay questionnaire preview", "Preview attribution", "Beta profile setup", "Reels preview"},(dialog,which)->{
-        if(which==0)show("settings");
+        if(which==0)startActivity(new android.content.Intent(MainActivity.this,AppSettingsActivity.class));
         else if(which==1)startActivity(new Intent(this,SocialPreviewActivity.class));
         else if(which==2)show("introduction");
         else if(which==3){selected=-1;show("question");}

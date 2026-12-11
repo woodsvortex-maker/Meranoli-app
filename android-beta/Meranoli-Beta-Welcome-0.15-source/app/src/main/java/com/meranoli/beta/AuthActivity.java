@@ -38,7 +38,7 @@ import java.util.concurrent.Executor;
 
 /** Private Beta sign-in and sign-up. New accounts need a neutral date-of-birth check (13 and older). Not a production-ready signup system. */
 public final class AuthActivity extends Activity {
-    private static final int BG=0xff060706, WHITE=0xfff2f1ea, MUTED=0xffcdb49e;
+    private int BG, WHITE, MUTED;
     private final Executor mainExecutor = command -> new Handler(Looper.getMainLooper()).post(command);
     private final CancellationSignal googleCancellation = new CancellationSignal();
     private FirebaseAuth auth;
@@ -53,7 +53,7 @@ public final class AuthActivity extends Activity {
     private TextView label(String t,int size){TextView v=new TextView(this);v.setText(t);v.setTextColor(WHITE);v.setTextSize(size);return v;}
     private GradientDrawable bg(int color,int r){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(r));return d;}
     @Override public void onCreate(Bundle state){
-        super.onCreate(state);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
+        super.onCreate(state);BG=AppTheme.bg(this);WHITE=AppTheme.text(this);MUTED=AppTheme.muted(this);AppTheme.applyWindow(this,BG);
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         auth=FirebaseAuth.getInstance();credentials=CredentialManager.create(this);
         FirebaseUser existing=auth.getCurrentUser();
@@ -74,9 +74,9 @@ public final class AuthActivity extends Activity {
         TextView info=label("Private Beta test. Meranoli is for people 13 and older. Your original Meranoli account is separate.",14);info.setTextColor(MUTED);root.addView(info);space(root,16);
         status=label("",14);status.setTextColor(MUTED);root.addView(status);space(root,12);
         if(!mode.equals("google")){
-            if(mode.equals("signup")){username=new EditText(this);username.setHint("Username (letters, numbers, . and _)");username.setSingleLine(true);username.setTextColor(WHITE);username.setHintTextColor(0xffb0a69e);username.setInputType(InputType.TYPE_CLASS_TEXT);root.addView(username);space(root,10);}
-            email=new EditText(this);email.setHint("Email");email.setSingleLine(true);email.setTextColor(WHITE);email.setHintTextColor(0xffb0a69e);email.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);root.addView(email);space(root,10);
-            password=new EditText(this);password.setHint("Password");password.setSingleLine(true);password.setSaveEnabled(false);password.setTextColor(WHITE);password.setHintTextColor(0xffb0a69e);password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);root.addView(password);space(root,8);
+            if(mode.equals("signup")){username=new EditText(this);username.setHint("Username (letters, numbers, . and _)");username.setSingleLine(true);username.setTextColor(WHITE);username.setHintTextColor(MUTED);username.setInputType(InputType.TYPE_CLASS_TEXT);root.addView(username);space(root,10);}
+            email=new EditText(this);email.setHint("Email");email.setSingleLine(true);email.setTextColor(WHITE);email.setHintTextColor(MUTED);email.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);root.addView(email);space(root,10);
+            password=new EditText(this);password.setHint("Password");password.setSingleLine(true);password.setSaveEnabled(false);password.setTextColor(WHITE);password.setHintTextColor(MUTED);password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);root.addView(password);space(root,8);
             if(mode.equals("signin")){
                 TextView forgot=label("Forgot password?",15);forgot.setTextColor(MUTED);forgot.setPadding(0,dp(6),0,dp(6));forgot.setOnClickListener(v->resetPassword());root.addView(forgot);
             }
@@ -86,21 +86,21 @@ public final class AuthActivity extends Activity {
             TextView bdLabel=label("Date of birth",14);bdLabel.setTextColor(MUTED);root.addView(bdLabel);space(root,6);birthday=new android.widget.DatePicker(this);birthday.setCalendarViewShown(false);birthday.setSpinnersShown(true);birthday.setMaxDate(System.currentTimeMillis());root.addView(birthday);space(root,12);
         }
         if(mode.equals("signin")&&"email".equals(lastMethod()))root.addView(lastUsedTag());
-        action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(BG);action.setAllCaps(false);action.setBackground(bg(MUTED,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
+        action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(0xff181613);action.setAllCaps(false);action.setBackground(bg(0xffcdb49e,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
         if(mode.equals("signin")){
             if("google".equals(lastMethod()))root.addView(lastUsedTag());
-            Button googleEntry=new Button(this);googleEntry.setText("Continue with Google");googleEntry.setTextColor(WHITE);googleEntry.setAllCaps(false);googleEntry.setBackground(bg(0xff272421,24));
+            Button googleEntry=new Button(this);googleEntry.setText("Continue with Google");googleEntry.setTextColor(0xfff2f1ea);googleEntry.setAllCaps(false);googleEntry.setBackground(bg(0xff272421,24));
             root.addView(googleEntry,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
             googleEntry.setOnClickListener(v->{if(!working)startActivity(new Intent(this,AuthActivity.class).putExtra("mode","google"));});
         }
         FirebaseUser signedIn=auth.getCurrentUser();
         if(signedIn!=null&&signedIn.isEmailVerified()){
-            Button resume=new Button(this);resume.setText("Continue with signed-in Beta account");resume.setTextColor(WHITE);resume.setAllCaps(false);resume.setBackground(bg(0xff272421,24));root.addView(resume,new LinearLayout.LayoutParams(-1,dp(48)));space(root,12);resume.setOnClickListener(v->continueAfterSignIn());
-            space(root,12);Button replay=new Button(this);replay.setText("Review onboarding from attribution");replay.setTextColor(WHITE);replay.setAllCaps(false);replay.setBackground(bg(0xff272421,24));root.addView(replay,new LinearLayout.LayoutParams(-1,dp(48)));replay.setOnClickListener(v->startAttribution());
+            Button resume=new Button(this);resume.setText("Continue with signed-in Beta account");resume.setTextColor(0xfff2f1ea);resume.setAllCaps(false);resume.setBackground(bg(0xff272421,24));root.addView(resume,new LinearLayout.LayoutParams(-1,dp(48)));space(root,12);resume.setOnClickListener(v->continueAfterSignIn());
+            space(root,12);Button replay=new Button(this);replay.setText("Review onboarding from attribution");replay.setTextColor(0xfff2f1ea);replay.setAllCaps(false);replay.setBackground(bg(0xff272421,24));root.addView(replay,new LinearLayout.LayoutParams(-1,dp(48)));replay.setOnClickListener(v->startAttribution());
         }
-        signOut=new Button(this);signOut.setText("Sign out of Beta");signOut.setTextColor(WHITE);signOut.setAllCaps(false);signOut.setBackground(bg(0xff272421,24));root.addView(signOut,new LinearLayout.LayoutParams(-1,dp(48)));
+        signOut=new Button(this);signOut.setText("Sign out of Beta");signOut.setTextColor(0xfff2f1ea);signOut.setAllCaps(false);signOut.setBackground(bg(0xff272421,24));root.addView(signOut,new LinearLayout.LayoutParams(-1,dp(48)));
         space(root,12);
-        Button profileCheck=new Button(this);profileCheck.setText("Check profile service (Beta)");profileCheck.setTextColor(WHITE);profileCheck.setAllCaps(false);profileCheck.setBackground(bg(0xff272421,24));root.addView(profileCheck,new LinearLayout.LayoutParams(-1,dp(48)));
+        Button profileCheck=new Button(this);profileCheck.setText("Check profile service (Beta)");profileCheck.setTextColor(0xfff2f1ea);profileCheck.setAllCaps(false);profileCheck.setBackground(bg(0xff272421,24));root.addView(profileCheck,new LinearLayout.LayoutParams(-1,dp(48)));
         profileCheck.setOnClickListener(v->{
             profileCheck.setEnabled(false);status.setText("Checking profile service…");
             new FirebaseProfileClient().execute("own",null,(result,err)->{
@@ -109,8 +109,8 @@ public final class AuthActivity extends Activity {
                 status.setText(result.username==null?"Profile service connected. No username claimed.":"Profile service connected. Your username: "+result.username);
             });
         });
-        Button profile=new Button(this);profile.setText("Open Beta profile setup");profile.setTextColor(WHITE);profile.setAllCaps(false);profile.setBackground(bg(0xff272421,24));space(root,12);root.addView(profile,new LinearLayout.LayoutParams(-1,dp(48)));profile.setOnClickListener(v->openProfile());
-        deleteAccount=new Button(this);deleteAccount.setText("Delete my Beta account");deleteAccount.setTextColor(WHITE);deleteAccount.setAllCaps(false);deleteAccount.setBackground(bg(0xff482d29,24));space(root,12);root.addView(deleteAccount,new LinearLayout.LayoutParams(-1,dp(48)));deleteAccount.setOnClickListener(v->confirmDelete(deleteAccount));
+        Button profile=new Button(this);profile.setText("Open Beta profile setup");profile.setTextColor(0xfff2f1ea);profile.setAllCaps(false);profile.setBackground(bg(0xff272421,24));space(root,12);root.addView(profile,new LinearLayout.LayoutParams(-1,dp(48)));profile.setOnClickListener(v->openProfile());
+        deleteAccount=new Button(this);deleteAccount.setText("Delete my Beta account");deleteAccount.setTextColor(0xfff2f1ea);deleteAccount.setAllCaps(false);deleteAccount.setBackground(bg(0xff482d29,24));space(root,12);root.addView(deleteAccount,new LinearLayout.LayoutParams(-1,dp(48)));deleteAccount.setOnClickListener(v->confirmDelete(deleteAccount));
         signOut.setOnClickListener(v->signOut());
         action.setOnClickListener(v->{if(mode.equals("google"))google();else email();});
         Fonts.setContentView(this,scroll);
