@@ -170,36 +170,54 @@ public final class SocialPreviewActivity extends Activity {
     for(int r=0;r<3;r++){LinearLayout gr=row();for(int c=0;c<3;c++){LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(0,d(124),1);gp.setMargins(d(1),d(1),d(1),d(1));gr.addView(image(grid[r*3+c],0),gp);}gridBox.addView(gr);}
     wrap.addView(gridBox,new LinearLayout.LayoutParams(-1,-2));
   }
-  /** Messages list, same layout family as the approved reference. Sample data only. */
+  /** Messages list, laid out like the approved reference (gradient header, story row, list with online dots), in app colours. Sample data only. */
   private void messages(){
     body.setBackgroundColor(BLACK);
-    LinearLayout head=row();head.setPadding(d(18),d(14),d(14),d(8));
-    head.addView(strong("Messages",22,WHITE),new LinearLayout.LayoutParams(0,d(48),1));
-    head.addView(icon(R.drawable.ph_pencil_simple,"New message, not connected",WHITE,0xff302d29,()->info("New messages are not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
-    body.addView(head);
-    ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(d(18),d(4),d(18),d(24));sc.addView(wrap);
-    LinearLayout search=row();search.setPadding(d(14),0,d(14),0);search.setBackground(shape(0xff302d29,16,0));search.setOnClickListener(v->info("Search is not connected in this design preview."));
-    ImageView glass=new ImageView(this);glass.setImageResource(R.drawable.ph_magnifying_glass);glass.setColorFilter(MUTED);search.addView(glass,new LinearLayout.LayoutParams(d(20),d(20)));
-    TextView hint=text("Search",15,MUTED);hint.setPadding(d(10),0,0,0);search.addView(hint,new LinearLayout.LayoutParams(0,d(44),1));
-    wrap.addView(search,new LinearLayout.LayoutParams(-1,d(44)));
-    space(wrap,16);
+    ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(0,0,0,d(24));sc.addView(wrap);
+    LinearLayout header=column();header.setPadding(d(18),d(16),d(18),d(20));
+    GradientDrawable hbg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xff53463c,0xff302d29});
+    float r=d(28);hbg.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});header.setBackground(hbg);
+    LinearLayout top=row();
+    top.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+    top.addView(icon(R.drawable.ph_pencil_simple,"New message, not connected",WHITE,0x33ffffff,()->info("New messages are not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
+    header.addView(top);
+    TextView title=strong("Messages",26,WHITE);header.addView(title);
+    space(header,14);
+    LinearLayout search=row();search.setPadding(d(14),0,d(14),0);search.setBackground(shape(0x33ffffff,16,0));search.setOnClickListener(v->info("Search is not connected in this design preview."));
+    ImageView glass=new ImageView(this);glass.setImageResource(R.drawable.ph_magnifying_glass);glass.setColorFilter(WHITE);search.addView(glass,new LinearLayout.LayoutParams(d(20),d(20)));
+    TextView hint=text("Search",15,WHITE);hint.setPadding(d(10),0,0,0);hint.setAlpha(0.8f);search.addView(hint,new LinearLayout.LayoutParams(0,d(44),1));
+    header.addView(search,new LinearLayout.LayoutParams(-1,d(44)));
+    space(header,20);
     LinearLayout stories=row();
-    String[] sn={"Irma","Amanda","Luiz","Nina","Izza"};String[] sp={"sample_profile.jpg","sample_feed.jpg","sample_forest.jpg","sample_profile.jpg","sample_feed.jpg"};
-    for(int i=0;i<5;i++){LinearLayout item=column();item.setGravity(Gravity.CENTER);item.addView(image(sp[i],28),new LinearLayout.LayoutParams(d(56),d(56)));TextView l=text(sn[i],12,WHITE);l.setGravity(Gravity.CENTER);item.addView(l);item.setOnClickListener(v->render("chat"));stories.addView(item,new LinearLayout.LayoutParams(0,-2,1));}
-    wrap.addView(stories);
-    space(wrap,18);
-    String[] names={"Irma","Amanda","Luiz","Nina"};String[] last={"Sample message preview","Sounds good, see you soon","Sent a photo","Thanks for the update"};String[] times={"2m","1h","3h","Mon"};String[] pics={"sample_profile.jpg","sample_feed.jpg","sample_forest.jpg","sample_profile.jpg"};
-    for(int i=0;i<4;i++){
+    LinearLayout add=column();add.setGravity(Gravity.CENTER);
+    FrameLayout addCircle=new FrameLayout(this);addCircle.setBackground(shape(0x33ffffff,30,0));
+    ImageView plus=new ImageView(this);plus.setImageResource(R.drawable.ph_plus);plus.setColorFilter(WHITE);addCircle.addView(plus,new FrameLayout.LayoutParams(d(24),d(24),Gravity.CENTER));
+    add.addView(addCircle,new LinearLayout.LayoutParams(d(60),d(60)));
+    TextView addLabel=text("Add",12,WHITE);addLabel.setGravity(Gravity.CENTER);add.addView(addLabel);
+    add.setOnClickListener(v->info("Adding people is not connected in this design preview."));
+    stories.addView(add,new LinearLayout.LayoutParams(0,-2,1));
+    String[] sn={"Adison","Charlie","James","Kira"};String[] sp={"sample_feed.jpg","sample_forest.jpg","sample_profile.jpg","sample_feed.jpg"};
+    for(int i=0;i<4;i++){LinearLayout item=column();item.setGravity(Gravity.CENTER);item.addView(image(sp[i],30),new LinearLayout.LayoutParams(d(60),d(60)));TextView l=text(sn[i],12,WHITE);l.setGravity(Gravity.CENTER);item.addView(l);item.setOnClickListener(v->render("chat"));stories.addView(item,new LinearLayout.LayoutParams(0,-2,1));}
+    header.addView(stories);
+    wrap.addView(header,new LinearLayout.LayoutParams(-1,-2));
+    LinearLayout list=column();list.setPadding(d(18),d(12),d(18),0);
+    String[] names={"Irma","Amanda","Luiz","Nina","Izza"};String[] last={"Sample message preview","Sounds good, see you soon","Sent a photo","Thanks for the update","Are we still on for Monday?"};String[] times={"Just now","1h","3h","Yesterday","Mon"};String[] pics={"sample_profile.jpg","sample_feed.jpg","sample_forest.jpg","sample_profile.jpg","sample_feed.jpg"};boolean[] online={true,false,true,false,false};boolean[] unread={true,false,false,false,false};
+    for(int i=0;i<5;i++){
       LinearLayout row=row();row.setPadding(0,d(10),0,d(10));row.setFocusable(true);row.setContentDescription(names[i]);
-      row.addView(image(pics[i],26),new LinearLayout.LayoutParams(d(52),d(52)));
-      LinearLayout mid=column();mid.setPadding(d(12),0,d(8),0);mid.addView(strong(names[i],15,WHITE));mid.addView(text(last[i],13,MUTED));
+      FrameLayout avatar=new FrameLayout(this);avatar.addView(image(pics[i],26),new FrameLayout.LayoutParams(d(54),d(54)));
+      if(online[i]){View dot=new View(this);dot.setBackground(shape(BEIGE,6,BLACK));avatar.addView(dot,new FrameLayout.LayoutParams(d(14),d(14),Gravity.BOTTOM|Gravity.END));}
+      row.addView(avatar,new LinearLayout.LayoutParams(d(54),d(54)));
+      LinearLayout mid=column();mid.setPadding(d(14),0,d(8),0);
+      TextView nm=strong(names[i],16,WHITE);mid.addView(nm);
+      TextView pv=text(last[i],14,unread[i]?WHITE:MUTED);pv.setMaxLines(1);mid.addView(pv);
       row.addView(mid,new LinearLayout.LayoutParams(0,-2,1));
       LinearLayout end=column();end.setGravity(Gravity.END);end.addView(text(times[i],12,MUTED));
-      if(i==0){View dot=new View(this);dot.setBackground(shape(BEIGE,5,0));end.addView(dot,new LinearLayout.LayoutParams(d(10),d(10)));}
+      if(unread[i]){View dot=new View(this);dot.setBackground(shape(BEIGE,5,0));end.addView(dot,new LinearLayout.LayoutParams(d(10),d(10)));}
       row.addView(end,new LinearLayout.LayoutParams(-2,-2));
       row.setOnClickListener(v->render("chat"));
-      wrap.addView(row,new LinearLayout.LayoutParams(-1,-2));
+      list.addView(row,new LinearLayout.LayoutParams(-1,-2));
     }
+    wrap.addView(list,new LinearLayout.LayoutParams(-1,-2));
   }
   /** Chat screen: bubbles, input bar. Sample messages only; nothing is sent. */
   private void chat(){
