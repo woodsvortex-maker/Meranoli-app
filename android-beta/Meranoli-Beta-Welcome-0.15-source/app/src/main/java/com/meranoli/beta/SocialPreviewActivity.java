@@ -44,45 +44,74 @@ public final class SocialPreviewActivity extends Activity {
     root.setOnApplyWindowInsetsListener((v,in)->{v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in.consumeSystemWindowInsets();});
     body=column();root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
     if(p.equals("feed"))feed();else if(p.equals("reels"))reels();else if(p.equals("profile"))profile();else posts();
-    if(!p.equals("feed"))root.addView(nav(),new LinearLayout.LayoutParams(-1,d(64)));Fonts.setContentView(this,root);
+    root.addView(nav(),new LinearLayout.LayoutParams(-1,d(64)));Fonts.setContentView(this,root);
   }
   private View nav(){
-    LinearLayout bar=row();bar.setPadding(d(12),d(3),d(12),d(3));bar.setBackgroundColor(BLACK);
-    String[] names={"Feed","Reels","Profile"};String[] pages={"feed","reels","profile"};int[] icons={R.drawable.mi_home,R.drawable.mi_play_circle,R.drawable.mi_person};
-    for(int i=0;i<3;i++){final String p=pages[i];boolean active=page.equals(p)||(p.equals("profile")&&page.equals("posts"));int tint=active?INK:WHITE;
-      LinearLayout item=column();item.setGravity(Gravity.CENTER);item.setBackground(shape(active?WHITE:0x00000000,22,0));item.setContentDescription(names[i]+(active?", selected":""));item.setFocusable(true);item.setOnClickListener(v->render(p));
-      ImageView symbol=new ImageView(this);symbol.setImageResource(icons[i]);symbol.setColorFilter(tint);symbol.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);item.addView(symbol,new LinearLayout.LayoutParams(d(22),d(22)));
-      TextView label=text(names[i],11,tint);label.setGravity(Gravity.CENTER);label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);item.addView(label);bar.addView(item,new LinearLayout.LayoutParams(0,d(54),1));
-    }return bar;
+    LinearLayout bar=row();bar.setPadding(d(12),d(4),d(12),d(4));bar.setBackgroundColor(BLACK);
+    int[] icons={R.drawable.mi_home,R.drawable.mi_search,R.drawable.mi_play_circle,R.drawable.mi_favorite_border,R.drawable.mi_person_outline};
+    String[] names={"Feed","Search","Reels","Activity","Profile"};
+    String[] pages={"feed","","reels","","profile"};
+    for(int i=0;i<5;i++){
+      final int idx=i;final String p=pages[i];
+      boolean active=!p.isEmpty()&&(page.equals(p)||(p.equals("profile")&&page.equals("posts")));
+      int tint=active?INK:WHITE;
+      FrameLayout item=new FrameLayout(this);item.setBackground(shape(active?WHITE:0x00000000,22,0));
+      item.setContentDescription(names[i]+(active?", selected":""));item.setFocusable(true);
+      ImageView symbol=new ImageView(this);symbol.setImageResource(icons[i]);symbol.setColorFilter(tint);symbol.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+      item.addView(symbol,new FrameLayout.LayoutParams(d(26),d(26),Gravity.CENTER));
+      if(p.isEmpty())item.setOnClickListener(v->info(names[idx]+" is not connected in this design preview."));else item.setOnClickListener(v->render(p));
+      bar.addView(item,new LinearLayout.LayoutParams(0,d(54),1));
+    }
+    return bar;
   }
   private ScrollView scroll(LinearLayout parent,int bg){ScrollView s=new ScrollView(this);s.setFillViewport(false);s.setBackgroundColor(bg);parent.addView(s,new LinearLayout.LayoutParams(-1,0,1));return s;}
   private TextView chip(String s,int color,int bg,int stroke,Runnable r){return button(s,color,bg,stroke,r);}
-  /** Original supplied bar, with only Loop replaced by the Meranoli wordmark.
-   * Transparent native touch targets preserve the screenshot's appearance. */
-  private final class ReferenceHeader extends FrameLayout {
-    private final ImageView art;private final View[] controls=new View[4];
-    private final float[] centers={375f/666f,457f/666f,538f/666f,618f/666f};
-    ReferenceHeader(){super(SocialPreviewActivity.this);art=image("feed_header_reference.png",0);art.setScaleType(ImageView.ScaleType.FIT_XY);art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);addView(art);
-      String[] labels={"Reels","Messages","Notifications","Profile"};Runnable[] actions={()->render("reels"),()->info("Messages are not connected in this design preview."),()->info("Notifications are not connected in this design preview."),()->render("profile")};
-      for(int i=0;i<4;i++){final Runnable action=actions[i];View v=new View(SocialPreviewActivity.this);v.setBackgroundColor(Color.TRANSPARENT);v.setContentDescription(labels[i]);v.setFocusable(true);v.setOnClickListener(x->action.run());controls[i]=v;addView(v);}
-    }
-    @Override protected void onMeasure(int w,int h){int width=MeasureSpec.getSize(w);int height=Math.max(d(48),Math.round(width*96f/666f));setMeasuredDimension(width,height);art.measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY));int size=Math.min(d(48),Math.max(1,Math.round(width*.12f)));for(View v:controls)v.measure(MeasureSpec.makeMeasureSpec(size,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY));}
-    @Override protected void onLayout(boolean changed,int l,int t,int r,int b){int w=r-l,h=b-t;art.layout(0,0,w,h);for(int i=0;i<4;i++){int size=controls[i].getMeasuredWidth();int x=Math.max(0,Math.min(w-size,Math.round(w*centers[i]-size/2f)));controls[i].layout(x,0,x+size,h);}}
-  }
+  /** Feed follows the approved design: header, story row, post cards with a username row. Sample content only. */
   private void feed(){
-    body.setBackgroundColor(PAPER);LinearLayout headerContainer=column();headerContainer.setPadding(d(14),d(14),d(14),d(8));headerContainer.addView(new ReferenceHeader(),new LinearLayout.LayoutParams(-1,-2));body.addView(headerContainer);
-    ScrollView sc=scroll(body,PAPER);LinearLayout wrap=column();wrap.setPadding(d(18),d(12),d(18),d(24));sc.addView(wrap);
-    TextView banner=text("Your circles  ·  Examples",13,0xff75685d);wrap.addView(banner);space(wrap,14);
-    LinearLayout stories=row();String[] titles={"Example","Circle","Moments","Profile"};String[] pics={"sample_feed.jpg","sample_profile.jpg","sample_forest.jpg","sample_feed.jpg"};for(int i=0;i<4;i++){final int j=i;LinearLayout item=column();item.setGravity(Gravity.CENTER);ImageView im=image(pics[i],50);item.addView(im,new LinearLayout.LayoutParams(d(55),d(55)));TextView label=text(titles[i],12,INK);label.setGravity(Gravity.CENTER);item.addView(label);item.setOnClickListener(v->{if(j==3)render("profile");else info("Example circles are not connected.");});stories.addView(item,new LinearLayout.LayoutParams(0,-2,1));}wrap.addView(stories);space(wrap,22);
-    wrap.addView(strong("Example feed",16,INK));space(wrap,12);
-    int cardHeight=Math.min(d(460),Math.max(d(280),Math.round((getResources().getDisplayMetrics().widthPixels-d(36))*.98f)));
-    wrap.addView(postCard("sample_feed.jpg","A moment to reconnect."),new LinearLayout.LayoutParams(-1,cardHeight));space(wrap,20);wrap.addView(postCard("sample_forest.jpg","A quiet moment outdoors."),new LinearLayout.LayoutParams(-1,cardHeight));
+    body.setBackgroundColor(BLACK);
+    LinearLayout header=row();header.setPadding(d(16),d(10),d(16),d(6));
+    header.addView(icon(R.drawable.mi_add,"Create post, not connected",WHITE,0xff302d29,()->info("Creating posts is not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    TextView brand=strong("Meranoli",20,WHITE);brand.setGravity(Gravity.CENTER);header.addView(brand,new LinearLayout.LayoutParams(0,d(48),1));
+    header.addView(icon(R.drawable.mi_favorite_border,"Activity, not connected",WHITE,0xff302d29,()->info("Activity is not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    body.addView(header);
+    ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(d(16),d(8),d(16),d(24));sc.addView(wrap);
+    LinearLayout stories=row();String[] names={"Irma","Amanda","Luiz","Nina","Izza"};String[] pics={"sample_profile.jpg","sample_feed.jpg","sample_forest.jpg","sample_profile.jpg","sample_feed.jpg"};
+    for(int i=0;i<5;i++){
+      LinearLayout item=column();item.setGravity(Gravity.CENTER);
+      FrameLayout ring=new FrameLayout(this);ring.setBackground(shape(0,34,BEIGE));ring.addView(image(pics[i],30),new FrameLayout.LayoutParams(d(60),d(60),Gravity.CENTER));
+      if(i==4){TextView live=strong("LIVE",9,INK);live.setPadding(d(6),d(1),d(6),d(1));live.setBackground(shape(BEIGE,8,0));ring.addView(live,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));}
+      item.addView(ring,new LinearLayout.LayoutParams(d(68),d(68)));
+      TextView label=text(names[i],12,WHITE);label.setGravity(Gravity.CENTER);item.addView(label);
+      item.setOnClickListener(v->info("Stories are not connected in this design preview."));
+      stories.addView(item,new LinearLayout.LayoutParams(0,-2,1));
+    }
+    wrap.addView(stories);space(wrap,20);
+    int cardHeight=Math.min(d(460),Math.max(d(300),getResources().getDisplayMetrics().widthPixels-d(32)));
+    wrap.addView(postCard("sample_feed.jpg","Example profile","A moment to reconnect.",cardHeight),new LinearLayout.LayoutParams(-1,-2));
+    space(wrap,24);
+    wrap.addView(postCard("sample_forest.jpg","Example profile","A quiet moment outdoors.",cardHeight),new LinearLayout.LayoutParams(-1,-2));
   }
-  private View postCard(String asset,String caption){
-    FrameLayout card=new FrameLayout(this);card.setBackground(shape(0xff33302b,26,0));card.setClipToOutline(true);card.addView(image(asset,0),new FrameLayout.LayoutParams(-1,-1));View fade=new View(this);fade.setBackground(fade());card.addView(fade,new FrameLayout.LayoutParams(-1,-1));
-    LinearLayout overlay=column();overlay.setPadding(d(15),d(14),d(15),d(16));card.addView(overlay,new FrameLayout.LayoutParams(-1,-1));
-    LinearLayout top=row();top.setPadding(d(8),d(4),d(8),d(4));top.setBackground(shape(0x99302c28,28,0));ImageView avatar=image("sample_profile.jpg",24);top.addView(avatar,new LinearLayout.LayoutParams(d(38),d(38)));TextView name=strong("  Example profile",14,WHITE);name.setOnClickListener(v->render("profile"));top.addView(name,new LinearLayout.LayoutParams(0,d(44),1));top.addView(chip("Follow",WHITE,0x33312c26,WHITE,()->info("Following is not connected in this preview.")),new LinearLayout.LayoutParams(-2,d(44)));overlay.addView(top);overlay.addView(new View(this),new LinearLayout.LayoutParams(1,0,1));
-    LinearLayout actions=row();actions.addView(icon(R.drawable.mi_favorite_border,"Like",WHITE,0x44302c28,()->info("Reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(d(48),d(48));cp.leftMargin=d(6);actions.addView(icon(R.drawable.mi_chat_bubble_outline,"Comments",WHITE,0x66302c28,this::comments),cp);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(d(48),d(48));sp.leftMargin=d(6);actions.addView(icon(R.drawable.mi_share,"Share",WHITE,0x44302c28,()->info("Sharing is not connected.")),sp);overlay.addView(actions);TextView cap=strong(caption,16,WHITE);cap.setPadding(d(4),d(8),0,0);overlay.addView(cap);TextView detail=text("Example post · design preview",12,0xffe4dace);detail.setPadding(d(4),d(4),0,0);overlay.addView(detail);return card;
+  private View postCard(String asset,String name,String caption,int photoHeight){
+    LinearLayout card=column();
+    LinearLayout head=row();head.setPadding(0,0,0,d(10));
+    head.addView(image("sample_profile.jpg",16),new LinearLayout.LayoutParams(d(32),d(32)));
+    TextView who=strong(name,14,WHITE);who.setPadding(d(10),0,0,0);who.setOnClickListener(v->render("profile"));head.addView(who,new LinearLayout.LayoutParams(0,-2,1));
+    head.addView(icon(R.drawable.mi_more_horiz,"More options",WHITE,0x00000000,()->info("Example profile, not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    card.addView(head);
+    FrameLayout photo=new FrameLayout(this);photo.setBackground(shape(0xff302d29,22,0));photo.setClipToOutline(true);photo.addView(image(asset,0),new FrameLayout.LayoutParams(-1,-1));
+    card.addView(photo,new LinearLayout.LayoutParams(-1,photoHeight));
+    LinearLayout dots=row();dots.setGravity(Gravity.CENTER);dots.setPadding(0,d(10),0,0);
+    for(int i=0;i<3;i++){View dot=new View(this);dot.setBackground(shape(i==0?WHITE:0xff53463c,3,0));LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(d(6),d(6));if(i>0)dp.leftMargin=d(5);dots.addView(dot,dp);}
+    card.addView(dots);
+    LinearLayout actions=row();actions.setPadding(0,d(2),0,0);
+    actions.addView(icon(R.drawable.mi_favorite_border,"Like",WHITE,0x00000000,()->info("Reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    actions.addView(icon(R.drawable.mi_chat_bubble_outline,"Comments",WHITE,0x00000000,this::comments),new LinearLayout.LayoutParams(d(48),d(48)));
+    actions.addView(icon(R.drawable.mi_send,"Share",WHITE,0x00000000,()->info("Sharing is not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    actions.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+    actions.addView(icon(R.drawable.mi_bookmark_border,"Save",WHITE,0x00000000,()->info("Saving is not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    card.addView(actions);
+    TextView cap=text(caption,14,WHITE);cap.setPadding(d(12),d(2),0,0);card.addView(cap);
+    return card;
   }
   private void reels(){
     FrameLayout f=new FrameLayout(this);body.addView(f,new LinearLayout.LayoutParams(-1,-1));f.addView(image("sample_forest.jpg",0),new FrameLayout.LayoutParams(-1,-1));View shade=new View(this);shade.setBackground(fade());f.addView(shade,new FrameLayout.LayoutParams(-1,-1));LinearLayout over=column();over.setPadding(d(18),d(16),d(18),d(12));f.addView(over,new FrameLayout.LayoutParams(-1,-1));
