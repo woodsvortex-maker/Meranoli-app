@@ -3,7 +3,6 @@
  <application android:label="Meranoli Beta" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/BetaTheme" android:usesCleartextTraffic="false" android:allowBackup="false">
   <activity android:name=".AttributionPreviewActivity" android:exported="false"/>
   <activity android:name=".ReelsActivity" android:exported="false"/>
-  <activity android:name=".FeedActivity" android:exported="false"/>
   <activity android:name=".QuestionnaireActivity" android:exported="false"/>
   <activity android:name=".SocialPreviewActivity" android:exported="false"/>
   <activity android:name=".ProfileSetupActivity" android:exported="false"/>
