@@ -34,3 +34,4 @@ local.properties
 # Firebase client config: download per developer, never commit (template is google-services.json.example)
 **/google-services.json
 **/GoogleService-Info.plist
+**/src/debug/res/raw/test_reel.mp4
