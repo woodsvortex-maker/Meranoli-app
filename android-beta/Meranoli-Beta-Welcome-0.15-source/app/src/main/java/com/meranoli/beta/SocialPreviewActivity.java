@@ -159,14 +159,17 @@ public final class SocialPreviewActivity extends Activity {
       int rid=getResources().getIdentifier("test_reel","raw",getPackageName());
       if(rid!=0){
         VideoView vv=new VideoView(this);f.addView(vv,new FrameLayout.LayoutParams(-1,-1));
+        vv.setOnClickListener(w->render("reels"));
         vv.setVideoURI(android.net.Uri.parse("android.resource://"+getPackageName()+"/"+rid));
         vv.setOnPreparedListener(mp->{mp.setLooping(true);mp.setVolume(0f,0f);vv.start();play.setVisibility(View.GONE);});
       }
     }
+    play.setOnClickListener(w->render("reels"));
     f.addView(play,new FrameLayout.LayoutParams(d(64),d(64),Gravity.CENTER));
     TextView label=strong("Sample reel",12,WHITE);label.setPadding(d(10),d(4),d(10),d(4));label.setBackground(shape(0x88060706,12,0));
     FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START);lp.setMargins(d(12),d(12),0,0);f.addView(label,lp);
     f.setOnClickListener(v->render("reels"));
+    label.setOnClickListener(w->render("reels"));
     card.addView(f,new LinearLayout.LayoutParams(-1,h));
     TextView cap=text("Reels are sample stills in Beta. Tap to open.",13,MUTED);cap.setPadding(d(12),d(8),d(12),0);card.addView(cap);
     return card;
