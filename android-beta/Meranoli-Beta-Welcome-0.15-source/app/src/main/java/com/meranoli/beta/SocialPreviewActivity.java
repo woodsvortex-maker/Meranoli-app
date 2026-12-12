@@ -53,9 +53,9 @@ public final class SocialPreviewActivity extends Activity {
   }
   private View nav(){
     boolean dk=page.equals("reels");int barBg=dk?0xff060706:BLACK;int fg=dk?AppTheme.PHOTO_TEXT:WHITE;int onFg=dk?0xff060706:BLACK;LinearLayout bar=row();bar.setPadding(d(12),d(4),d(12),d(4));bar.setBackgroundColor(barBg);
-    int[] icons={R.drawable.ph_house,R.drawable.ph_magnifying_glass,R.drawable.ph_film_strip,R.drawable.ph_heart,R.drawable.ph_user_circle};
+    int[] icons={R.drawable.ph_house,R.drawable.ph_magnifying_glass,R.drawable.ph_play_circle,R.drawable.ph_heart,R.drawable.ph_user_circle};
     String[] names={"Feed","Search","Reels","Activity","Profile"};
-    int[] fills={R.drawable.ph_house_fill,0,R.drawable.ph_film_strip_fill,R.drawable.ph_heart_fill,R.drawable.ph_user_circle_fill};
+    int[] fills={R.drawable.ph_house_fill,0,R.drawable.ph_play_circle_fill,R.drawable.ph_heart_fill,R.drawable.ph_user_circle_fill};
     String[] pages={"feed","","reels","","profile"};
     for(int i=0;i<5;i++){
       final int idx=i;final String p=pages[i];
@@ -211,19 +211,33 @@ public final class SocialPreviewActivity extends Activity {
     for(int r=0;r<3;r++){LinearLayout gr=row();for(int c=0;c<3;c++){LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(0,d(124),1);gp.setMargins(d(1),d(1),d(1),d(1));gr.addView(image(grid[r*3+c],0),gp);}gridBox.addView(gr);}
     wrap.addView(gridBox,new LinearLayout.LayoutParams(-1,-2));
   }
+  /** Photo that fills the whole header: centre-cropped, never stretched, with a dark shade for legible text. */
+  static final class CoverPhotoDrawable extends Drawable {
+    private final android.graphics.Bitmap bm; private final android.graphics.Paint photo=new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG); private final android.graphics.Paint shade=new android.graphics.Paint();
+    CoverPhotoDrawable(android.graphics.Bitmap b){bm=b;}
+    @Override protected void onBoundsChange(android.graphics.Rect r){shade.setShader(new android.graphics.LinearGradient(0,r.top,0,r.bottom,new int[]{0xcc060706,0x88060706,0xf2060706},null,android.graphics.Shader.TileMode.CLAMP));}
+    @Override public void draw(android.graphics.Canvas c){
+      android.graphics.Rect b=getBounds();
+      float s=Math.max(b.width()/(float)bm.getWidth(),b.height()/(float)bm.getHeight());
+      int dw=Math.round(bm.getWidth()*s),dh=Math.round(bm.getHeight()*s);
+      int l=b.left+(b.width()-dw)/2,t=b.top+(b.height()-dh)/2;
+      c.save();c.clipRect(b);c.drawBitmap(bm,null,new android.graphics.Rect(l,t,l+dw,t+dh),photo);c.drawRect(b,shade);c.restore();
+    }
+    @Override public void setAlpha(int a){}
+    @Override public void setColorFilter(android.graphics.ColorFilter f){}
+    @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
+  }
   private int statusBarHeight(){int id=getResources().getIdentifier("status_bar_height","dimen","android");return id>0?getResources().getDimensionPixelSize(id):d(24);}
   /** Messages list, laid out like the approved reference (gradient header, story row, list with online dots), in app colours. Sample data only. */
   private void messages(){
     body.setBackgroundColor(BLACK);
     ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(0,0,0,d(24));sc.addView(wrap);
-    LinearLayout header=column();header.setPadding(d(18),statusBarHeight()+d(12),d(18),d(56));
+    LinearLayout header=column();header.setPadding(d(18),statusBarHeight()+d(12),d(18),d(20));
     GradientDrawable hbg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xff53463c,0xff302d29});
     float r=d(28);hbg.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});
     Drawable hero=hbg;
     try(InputStream pin=getAssets().open("sample_forest.jpg")){
-      Drawable ph=Drawable.createFromStream(pin,null);
-      GradientDrawable shade=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xcc060706,0x88060706,0xf2060706});
-      hero=new android.graphics.drawable.LayerDrawable(new Drawable[]{ph,shade});
+      hero=new CoverPhotoDrawable(android.graphics.BitmapFactory.decodeStream(pin));
     }catch(Exception e){hero=hbg;}
     header.setBackground(hero);
     header.setClipToOutline(true);
