@@ -53,9 +53,9 @@ public final class SocialPreviewActivity extends Activity {
   }
   private View nav(){
     boolean dk=page.equals("reels");int barBg=dk?0xff060706:BLACK;int fg=dk?AppTheme.PHOTO_TEXT:WHITE;int onFg=dk?0xff060706:BLACK;LinearLayout bar=row();bar.setPadding(d(12),d(4),d(12),d(4));bar.setBackgroundColor(barBg);
-    int[] icons={R.drawable.ph_house,R.drawable.ph_magnifying_glass,R.drawable.ph_play_circle,R.drawable.ph_heart,R.drawable.ph_user_circle};
+    int[] icons={R.drawable.ph_house,R.drawable.ph_magnifying_glass,R.drawable.ph_film_slate,R.drawable.ph_heart,R.drawable.ph_user_circle};
     String[] names={"Feed","Search","Reels","Activity","Profile"};
-    int[] fills={R.drawable.ph_house_fill,0,R.drawable.ph_play_circle_fill,R.drawable.ph_heart_fill,R.drawable.ph_user_circle_fill};
+    int[] fills={R.drawable.ph_house_fill,0,R.drawable.ph_film_slate_fill,R.drawable.ph_heart_fill,R.drawable.ph_user_circle_fill};
     String[] pages={"feed","","reels","","profile"};
     for(int i=0;i<5;i++){
       final int idx=i;final String p=pages[i];
@@ -78,6 +78,7 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout header=row();header.setPadding(d(16),d(10),d(16),d(6));
     header.addView(icon(R.drawable.ph_plus_square,"Create post, not connected",WHITE,SURF,()->info("Creating posts is not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
     TextView brand=strong("Meranoli",20,WHITE);brand.setGravity(Gravity.CENTER);header.addView(brand,new LinearLayout.LayoutParams(0,d(48),1));
+    header.addView(icon(R.drawable.ph_bell,"Notifications, not connected",WHITE,SURF,()->info("Notifications are not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
     header.addView(icon(R.drawable.ph_paper_plane_tilt,"Messages",WHITE,SURF,()->render("messages")),new LinearLayout.LayoutParams(d(48),d(48)));
     body.addView(header);
     ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(d(16),d(8),d(16),d(24));sc.addView(wrap);
@@ -91,10 +92,10 @@ public final class SocialPreviewActivity extends Activity {
       item.setOnClickListener(v->info("Stories are not connected in this design preview."));
       stories.addView(item,new LinearLayout.LayoutParams(0,-2,1));
     }
-    wrap.addView(stories);space(wrap,20);
+    wrap.addView(stories);space(wrap,16);
     int cardHeight=Math.min(d(460),Math.max(d(300),getResources().getDisplayMetrics().widthPixels-d(32)));
     wrap.addView(postCard("sample_feed.jpg","Example profile","A moment to reconnect.",cardHeight),new LinearLayout.LayoutParams(-1,-2));
-    space(wrap,24);
+    space(wrap,20);
     wrap.addView(postCard("sample_forest.jpg","Example profile","A quiet moment outdoors.",cardHeight),new LinearLayout.LayoutParams(-1,-2));
   }
   private View postCard(String asset,String name,String caption,int photoHeight){
