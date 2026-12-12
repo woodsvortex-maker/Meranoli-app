@@ -218,7 +218,16 @@ public final class SocialPreviewActivity extends Activity {
     ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(0,0,0,d(24));sc.addView(wrap);
     LinearLayout header=column();header.setPadding(d(18),statusBarHeight()+d(12),d(18),d(56));
     GradientDrawable hbg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xff53463c,0xff302d29});
-    float r=d(28);hbg.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});header.setBackground(hbg);
+    float r=d(28);hbg.setCornerRadii(new float[]{0,0,0,0,r,r,r,r});
+    Drawable hero=hbg;
+    try(InputStream pin=getAssets().open("sample_forest.jpg")){
+      Drawable ph=Drawable.createFromStream(pin,null);
+      GradientDrawable shade=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xcc060706,0x88060706,0xf2060706});
+      hero=new android.graphics.drawable.LayerDrawable(new Drawable[]{ph,shade});
+    }catch(Exception e){hero=hbg;}
+    header.setBackground(hero);
+    header.setClipToOutline(true);
+    header.setOutlineProvider(new android.view.ViewOutlineProvider(){@Override public void getOutline(View v,android.graphics.Outline o){o.setRoundRect(0,-(int)(r*2),v.getWidth(),v.getHeight(),r);}});
     LinearLayout top=row();
     top.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
     top.addView(icon(R.drawable.ph_pencil_simple,"New message, not connected",AppTheme.PHOTO_TEXT,0x33ffffff,()->info("New messages are not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
