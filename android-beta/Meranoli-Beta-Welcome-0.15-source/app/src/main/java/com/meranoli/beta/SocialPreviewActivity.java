@@ -50,6 +50,7 @@ public final class SocialPreviewActivity extends Activity {
     body=column();root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
     if(p.equals("feed"))feed();else if(p.equals("reels"))reels();else if(p.equals("profile"))profile();else if(p.equals("messages"))messages();else if(p.equals("chat"))chat();else posts();
     if(!p.equals("chat"))root.addView(nav(),new LinearLayout.LayoutParams(-1,d(64)));
+    if(fadeInNext){fadeInNext=false;if(!reduceMotion()){body.setAlpha(0f);body.setTranslationY(d(12));body.animate().alpha(1f).translationY(0).setDuration(260).start();}}
     if(p.equals("messages")){getWindow().setStatusBarColor(0xff53463c);View dv=getWindow().getDecorView();dv.setSystemUiVisibility(dv.getSystemUiVisibility()&~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);}else{AppTheme.applyWindow(this,BLACK);}Fonts.setContentView(this,root);
   }
   private View nav(){
@@ -71,6 +72,16 @@ public final class SocialPreviewActivity extends Activity {
     }
     return bar;
   }
+  /** Pull down to reload; the new page fades in. Reduced-motion: no fade. */
+  private boolean fadeInNext=false;
+  private boolean reduceMotion(){return android.provider.Settings.Global.getFloat(getContentResolver(),android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,1f)==0f;}
+  private View pullToRefresh(View child,String target){
+    androidx.swiperefreshlayout.widget.SwipeRefreshLayout srl=new androidx.swiperefreshlayout.widget.SwipeRefreshLayout(this);
+    srl.setColorSchemeColors(BEIGE);srl.setProgressBackgroundColorSchemeColor(0xff302d29);
+    srl.addView(child);
+    srl.setOnRefreshListener(()->srl.postDelayed(()->{fadeInNext=true;render(target);},reduceMotion()?0:700));
+    return srl;
+  }
   private ScrollView scroll(LinearLayout parent,int bg){ScrollView s=new ScrollView(this);s.setFillViewport(false);s.setBackgroundColor(bg);parent.addView(s,new LinearLayout.LayoutParams(-1,0,1));return s;}
   private TextView chip(String s,int color,int bg,int stroke,Runnable r){return button(s,color,bg,stroke,r);}
   /** Feed follows the approved design: header, story row, post cards with a username row. Sample content only. */
@@ -82,7 +93,7 @@ public final class SocialPreviewActivity extends Activity {
     header.addView(icon(R.drawable.ph_bell,"Notifications, not connected",WHITE,SURF,()->info("Notifications are not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
     header.addView(icon(R.drawable.ph_paper_plane_tilt,"Messages",WHITE,SURF,()->render("messages")),new LinearLayout.LayoutParams(d(48),d(48)));
     body.addView(header);
-    ScrollView sc=scroll(body,BLACK);LinearLayout wrap=column();wrap.setPadding(d(16),d(8),d(16),d(24));sc.addView(wrap);
+    ScrollView sc=new ScrollView(this);sc.setFillViewport(false);sc.setBackgroundColor(BLACK);body.addView(pullToRefresh(sc,"feed"),new LinearLayout.LayoutParams(-1,0,1));LinearLayout wrap=column();wrap.setPadding(d(16),d(8),d(16),d(24));sc.addView(wrap);
     LinearLayout stories=row();String[] names={"Irma","Amanda","Luiz","Nina","Izza"};String[] pics={"sample_profile.jpg","sample_feed.jpg","sample_forest.jpg","sample_profile.jpg","sample_feed.jpg"};
     for(int i=0;i<5;i++){
       LinearLayout item=column();item.setGravity(Gravity.CENTER);
@@ -177,7 +188,7 @@ public final class SocialPreviewActivity extends Activity {
   /** Reels follow the Instagram reels layout: full-screen still, top bar, right action column, creator row, caption, audio line. Still images only. */
   private void reels(){
     int PT=AppTheme.PHOTO_TEXT;
-    FrameLayout f=new FrameLayout(this);body.addView(f,new LinearLayout.LayoutParams(-1,-1));
+    FrameLayout f=new FrameLayout(this);body.addView(pullToRefresh(f,"reels"),new LinearLayout.LayoutParams(-1,-1));
     f.addView(image("sample_forest.jpg",0),new FrameLayout.LayoutParams(-1,-1));
     View shade=new View(this);shade.setBackground(fade());f.addView(shade,new FrameLayout.LayoutParams(-1,-1));
     LinearLayout over=column();over.setPadding(d(14),d(12),d(14),d(14));f.addView(over,new FrameLayout.LayoutParams(-1,-1));

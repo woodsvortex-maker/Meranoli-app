@@ -38,6 +38,17 @@ public final class ProfileSetupActivity extends Activity {
  private final FirebaseAvatarClient avatars=new FirebaseAvatarClient();
  private EditText username; private TextView status; private Button next,photo,remove; private ImageView picture;
  private byte[] pending; private String claimed; private boolean busy;
+ private boolean reduceMotion(){return android.provider.Settings.Global.getFloat(getContentResolver(),android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,1f)==0f;}
+ /** Fields rise in one after another; the avatar gives one soft pulse. Reduced-motion: no movement. */
+ private void playEntry(LinearLayout root){
+  if(reduceMotion())return;
+  for(int i=0;i<root.getChildCount();i++){View c=root.getChildAt(i);c.setAlpha(0f);c.setTranslationY(dp(12));c.animate().alpha(1f).translationY(0).setStartDelay(i*50L).setDuration(300).start();}
+  if(picture!=null)picture.animate().scaleX(1.06f).scaleY(1.06f).setStartDelay(200).setDuration(220).withEndAction(()->picture.animate().scaleX(1f).scaleY(1f).setDuration(220).start()).start();
+ }
+ /** Buttons shrink slightly while pressed, then spring back. */
+ private void pressFeedback(View v){
+  v.setOnTouchListener((w,e)->{int a=e.getActionMasked();if(a==android.view.MotionEvent.ACTION_DOWN)w.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start();else if(a==android.view.MotionEvent.ACTION_UP||a==android.view.MotionEvent.ACTION_CANCEL)w.animate().scaleX(1f).scaleY(1f).setDuration(120).start();return false;});
+ }
  private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
  private GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
  private TextView text(String value,int size,int color){TextView v=new TextView(this);v.setText(value);v.setTextSize(size);v.setTextColor(color);return v;}
@@ -48,7 +59,7 @@ public final class ProfileSetupActivity extends Activity {
   FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();if(u==null||!u.isEmailVerified()){new AlertDialog.Builder(this).setMessage("Sign in with a verified Beta account to set up a profile.").setPositiveButton("OK",(d,w)->finish()).setOnCancelListener(d->finish()).show();return;}
   ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BACK);scroll.setFillViewport(true);
   scroll.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i.consumeSystemWindowInsets();});
-  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(28),dp(22),dp(28),dp(28));scroll.addView(root);Fonts.setContentView(this,scroll);
+  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(28),dp(22),dp(28),dp(28));scroll.addView(root);Fonts.setContentView(this,scroll);scroll.post(()->{playEntry(root);if(next!=null)pressFeedback(next);});
   TextView close=text("✕  Close",16,INK);close.setGravity(Gravity.END);close.setOnClickListener(v->finish());root.addView(close);space(root,14);
   TextView step=text("PROFILE SETUP",14,INK);step.setTypeface(null,Typeface.BOLD);root.addView(step);space(root,16);
   TextView title=text("Make it yours",30,INK);root.addView(title);space(root,24);
