@@ -9,6 +9,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.widget.HorizontalScrollView;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -94,11 +96,14 @@ public final class SocialPreviewActivity extends Activity {
     }
     wrap.addView(stories);space(wrap,16);
     int cardHeight=Math.min(d(460),Math.max(d(300),getResources().getDisplayMetrics().widthPixels-d(32)));
-    wrap.addView(postCard("sample_feed.jpg","Example profile","A moment to reconnect.",cardHeight),new LinearLayout.LayoutParams(-1,-2));
+    wrap.addView(postCard(new String[]{"sample_feed.jpg","sample_forest.jpg","sample_profile.jpg"},"Example profile","A moment to reconnect.",cardHeight),new LinearLayout.LayoutParams(-1,-2));
     space(wrap,20);
     wrap.addView(postCard("sample_forest.jpg","Example profile","A quiet moment outdoors.",cardHeight),new LinearLayout.LayoutParams(-1,-2));
+    space(wrap,20);
+    wrap.addView(reelsCard(cardHeight),new LinearLayout.LayoutParams(-1,-2));
   }
-  private View postCard(String asset,String name,String caption,int photoHeight){
+  private View postCard(String asset,String name,String caption,int photoHeight){return postCard(new String[]{asset},name,caption,photoHeight);}
+  private View postCard(String[] assets,String name,String caption,int photoHeight){
     LinearLayout card=column();
     LinearLayout head=row();head.setPadding(0,0,0,d(10));
     head.addView(image("sample_profile.jpg",16),new LinearLayout.LayoutParams(d(32),d(32)));
@@ -106,11 +111,23 @@ public final class SocialPreviewActivity extends Activity {
     head.addView(chip("Follow",0xfff2f1ea,0xff060706,0,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(34)));
     head.addView(icon(R.drawable.ph_dots_three,"More options",WHITE,0x00000000,()->info("Example profile, not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     card.addView(head);
-    FrameLayout photo=new FrameLayout(this);photo.setBackground(shape(SURF,22,0));photo.setClipToOutline(true);photo.addView(image(asset,0),new FrameLayout.LayoutParams(-1,-1));
+    final int n=assets.length;final int pageW=getResources().getDisplayMetrics().widthPixels-d(32);
+    FrameLayout photo=new FrameLayout(this);photo.setBackground(shape(SURF,22,0));photo.setClipToOutline(true);
+    final HorizontalScrollView pager=new HorizontalScrollView(this);pager.setHorizontalScrollBarEnabled(false);pager.setOverScrollMode(View.OVER_SCROLL_NEVER);
+    LinearLayout strip=row();
+    for(String a:assets)strip.addView(image(a,0),new LinearLayout.LayoutParams(pageW,-1));
+    pager.addView(strip,new HorizontalScrollView.LayoutParams(-2,-1));
+    photo.addView(pager,new FrameLayout.LayoutParams(-1,-1));
     card.addView(photo,new LinearLayout.LayoutParams(-1,photoHeight));
+    final TextView counter=strong("1/"+n,12,WHITE);counter.setPadding(d(10),d(4),d(10),d(4));counter.setBackground(shape(0x88060706,12,0));
+    FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);cp.setMargins(0,d(12),d(12),0);
+    if(n>1)photo.addView(counter,cp);
+    final View[] dotViews=new View[n];
     LinearLayout dots=row();dots.setGravity(Gravity.CENTER);dots.setPadding(0,d(10),0,0);
-    for(int i=0;i<3;i++){View dot=new View(this);dot.setBackground(shape(i==0?WHITE:0xff53463c,3,0));LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(d(6),d(6));if(i>0)dp.leftMargin=d(5);dots.addView(dot,dp);}
-    card.addView(dots);
+    for(int i=0;i<n;i++){dotViews[i]=new View(this);dotViews[i].setBackground(shape(i==0?WHITE:0xff53463c,3,0));LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(d(6),d(6));if(i>0)dp.leftMargin=d(5);dots.addView(dotViews[i],dp);}
+    if(n>1)card.addView(dots);
+    pager.setOnScrollChangeListener((v,x,y,ox,oy)->{int p=Math.min(n-1,Math.max(0,Math.round(x/(float)pageW)));counter.setText((p+1)+"/"+n);for(int i=0;i<n;i++)dotViews[i].setBackground(shape(i==p?WHITE:0xff53463c,3,0));});
+    pager.setOnTouchListener((v,e)->{if(e.getAction()==MotionEvent.ACTION_UP||e.getAction()==MotionEvent.ACTION_CANCEL){int p=Math.min(n-1,Math.max(0,Math.round(pager.getScrollX()/(float)pageW)));pager.smoothScrollTo(p*pageW,0);}return false;});
     LinearLayout actions=row();actions.setPadding(0,d(2),0,0);
     actions.addView(icon(R.drawable.ph_heart,"Like",WHITE,0x00000000,()->info("Reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     actions.addView(icon(R.drawable.ph_chat_circle,"Comments",WHITE,0x00000000,this::comments),new LinearLayout.LayoutParams(d(48),d(48)));
@@ -124,6 +141,20 @@ public final class SocialPreviewActivity extends Activity {
     TextView cap=text("",14,WHITE);cap.setText(cs);cap.setPadding(d(12),d(4),d(12),0);card.addView(cap);
     TextView all=text("View all 56 comments",13,MUTED);all.setPadding(d(12),d(6),0,0);all.setOnClickListener(v->comments());card.addView(all);
     TextView when=text("2 HOURS AGO",11,MUTED);when.setPadding(d(12),d(6),0,0);card.addView(when);
+    return card;
+  }
+  /** Feed reels card: sample still, labelled, opens the reels screen. Beta has no video. */
+  private View reelsCard(int h){
+    LinearLayout card=column();
+    FrameLayout f=new FrameLayout(this);f.setBackground(shape(SURF,22,0));f.setClipToOutline(true);
+    f.addView(image("sample_forest.jpg",0),new FrameLayout.LayoutParams(-1,-1));
+    ImageView play=new ImageView(this);play.setImageResource(R.drawable.ph_play_circle_fill);play.setColorFilter(WHITE);
+    f.addView(play,new FrameLayout.LayoutParams(d(64),d(64),Gravity.CENTER));
+    TextView label=strong("Sample reel",12,WHITE);label.setPadding(d(10),d(4),d(10),d(4));label.setBackground(shape(0x88060706,12,0));
+    FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START);lp.setMargins(d(12),d(12),0,0);f.addView(label,lp);
+    f.setOnClickListener(v->render("reels"));
+    card.addView(f,new LinearLayout.LayoutParams(-1,h));
+    TextView cap=text("Reels are sample stills in Beta. Tap to open.",13,MUTED);cap.setPadding(d(12),d(8),d(12),0);card.addView(cap);
     return card;
   }
   /** Reels follow the Instagram reels layout: full-screen still, top bar, right action column, creator row, caption, audio line. Still images only. */
