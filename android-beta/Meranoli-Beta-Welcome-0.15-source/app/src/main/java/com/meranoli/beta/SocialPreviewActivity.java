@@ -53,9 +53,9 @@ public final class SocialPreviewActivity extends Activity {
   }
   private View nav(){
     boolean dk=page.equals("reels");int barBg=dk?0xff060706:BLACK;int fg=dk?AppTheme.PHOTO_TEXT:WHITE;int onFg=dk?0xff060706:BLACK;LinearLayout bar=row();bar.setPadding(d(12),d(4),d(12),d(4));bar.setBackgroundColor(barBg);
-    int[] icons={R.drawable.ph_house,R.drawable.ph_magnifying_glass,R.drawable.ic_reels_square_play,R.drawable.ph_heart,R.drawable.ph_user_circle};
+    int[] icons={R.drawable.ph_house,R.drawable.ph_magnifying_glass,R.drawable.ic_reels_loop,R.drawable.ph_heart,R.drawable.ph_user_circle};
     String[] names={"Feed","Search","Reels","Activity","Profile"};
-    int[] fills={R.drawable.ph_house_fill,0,R.drawable.ic_reels_square_play,R.drawable.ph_heart_fill,R.drawable.ph_user_circle_fill};
+    int[] fills={R.drawable.ph_house_fill,0,R.drawable.ic_reels_loop,R.drawable.ph_heart_fill,R.drawable.ph_user_circle_fill};
     String[] pages={"feed","","reels","","profile"};
     for(int i=0;i<5;i++){
       final int idx=i;final String p=pages[i];
