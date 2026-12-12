@@ -86,7 +86,7 @@ public final class AuthActivity extends Activity {
             TextView bdLabel=label("Date of birth",14);bdLabel.setTextColor(MUTED);root.addView(bdLabel);space(root,6);birthday=new android.widget.DatePicker(this);birthday.setCalendarViewShown(false);birthday.setSpinnersShown(true);birthday.setMaxDate(System.currentTimeMillis());root.addView(birthday);space(root,12);
         }
         if(mode.equals("signin")&&"email".equals(lastMethod()))root.addView(lastUsedTag());
-        action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(0xff181613);action.setAllCaps(false);action.setBackground(bg(0xffcdb49e,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
+        action=new Button(this);action.setText(mode.equals("signup")?"Create Beta account":mode.equals("google")?"Continue with Google":"Sign in");action.setTextColor(0xfff2f1ea);action.setAllCaps(false);action.setBackground(bg(0xff060706,24));root.addView(action,new LinearLayout.LayoutParams(-1,dp(52)));space(root,12);
         if(mode.equals("signin")){
             if("google".equals(lastMethod()))root.addView(lastUsedTag());
             Button googleEntry=new Button(this);googleEntry.setText("Continue with Google");googleEntry.setTextColor(0xfff2f1ea);googleEntry.setAllCaps(false);googleEntry.setBackground(bg(0xff272421,24));

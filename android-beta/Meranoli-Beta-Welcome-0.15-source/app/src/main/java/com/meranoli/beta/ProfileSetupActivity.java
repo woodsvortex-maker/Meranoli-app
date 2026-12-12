@@ -32,7 +32,7 @@ import java.util.concurrent.Executors;
 
 /** Private beta profile. This is not a production account-management screen. */
 public final class ProfileSetupActivity extends Activity {
- private static final int PICK=7331, INK=0xff191817, BACK=0xfff5f1ec, MUTED=0xff756f6a, PEACH=0xffc49b80;
+ private static final int PICK=7331, INK=0xff272421, BACK=0xfff6f3ee, MUTED=0xff797570, PEACH=0xff060706;
  private static final ExecutorService IMAGES=Executors.newSingleThreadExecutor();
  private final FirebaseProfileClient profiles=new FirebaseProfileClient();
  private final FirebaseAvatarClient avatars=new FirebaseAvatarClient();
@@ -42,7 +42,7 @@ public final class ProfileSetupActivity extends Activity {
  private GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
  private TextView text(String value,int size,int color){TextView v=new TextView(this);v.setText(value);v.setTextSize(size);v.setTextColor(color);return v;}
  private void space(LinearLayout p,int n){p.addView(new View(this),new LinearLayout.LayoutParams(1,dp(n)));}
- private Button button(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(INK);b.setTextSize(15);b.setBackground(shape(0xffe9e1d9,16));return b;}
+ private Button button(String s){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(INK);b.setTextSize(15);b.setBackground(shape(0xffeae5df,16));return b;}
  @Override public void onCreate(Bundle state){
   super.onCreate(state);getWindow().setStatusBarColor(BACK);getWindow().setNavigationBarColor(BACK);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
   FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();if(u==null||!u.isEmailVerified()){new AlertDialog.Builder(this).setMessage("Sign in with a verified Beta account to set up a profile.").setPositiveButton("OK",(d,w)->finish()).setOnCancelListener(d->finish()).show();return;}
@@ -52,7 +52,7 @@ public final class ProfileSetupActivity extends Activity {
   TextView close=text("✕  Close",16,INK);close.setGravity(Gravity.END);close.setOnClickListener(v->finish());root.addView(close);space(root,14);
   TextView step=text("PROFILE SETUP",14,INK);step.setTypeface(null,Typeface.BOLD);root.addView(step);space(root,16);
   TextView title=text("Make it yours",30,INK);root.addView(title);space(root,24);
-  picture=new ImageView(this);picture.setImageResource(R.drawable.ic_avatar_silhouette);picture.setColorFilter(0xff53463c);picture.setBackground(shape(0xffe9e1d9,100));picture.setClipToOutline(true);picture.setPadding(dp(22),dp(22),dp(22),dp(22));picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+  picture=new ImageView(this);picture.setImageResource(R.drawable.ic_avatar_silhouette);picture.setColorFilter(0xff53463c);picture.setBackground(shape(0xffeae5df,100));picture.setClipToOutline(true);picture.setPadding(dp(22),dp(22),dp(22),dp(22));picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
   LinearLayout.LayoutParams pic=new LinearLayout.LayoutParams(dp(112),dp(112));pic.gravity=Gravity.CENTER;root.addView(picture,pic);space(root,10);
   photo=button("Photo uploads paused");root.addView(photo,new LinearLayout.LayoutParams(-1,dp(48)));space(root,6);
   remove=button("Remove saved photo");root.addView(remove,new LinearLayout.LayoutParams(-1,dp(44)));space(root,24);
@@ -60,7 +60,7 @@ public final class ProfileSetupActivity extends Activity {
   root.addView(text("Up to 30 characters. Letters, numbers, periods and underscores. Your first username is permanent in this Beta.",13,MUTED));space(root,12);
   root.addView(text("Photo uploads are paused while safety checks are added. You can remove a previously saved photo.",13,MUTED));space(root,14);
   status=text("Connecting to your profile…",14,MUTED);root.addView(status);space(root,16);
-  next=button("Continue");next.setBackground(shape(PEACH,16));root.addView(next,new LinearLayout.LayoutParams(-1,dp(52)));
+  next=button("Continue");next.setTextColor(0xfff2f1ea);next.setBackground(shape(PEACH,16));root.addView(next,new LinearLayout.LayoutParams(-1,dp(52)));
   picture.setContentDescription("Photo uploads are paused");picture.setOnClickListener(v->status.setText("Photo uploads are paused while safety checks are added."));photo.setOnClickListener(v->status.setText("Photo uploads are paused while safety checks are added."));remove.setOnClickListener(v->confirmRemove());next.setOnClickListener(v->save());setBusy(true);load();
  }
  private boolean alive(){return !isFinishing()&&!isDestroyed();}

@@ -56,7 +56,7 @@ public final class QuestionnaireActivity extends Activity {
   private TextView text(String value,int size,int color){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setIncludeFontPadding(true);return t;}
   private Button action(String label,boolean filled){Button b=new Button(this);b.setText(label);b.setTextSize(14);b.setAllCaps(false);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setTextColor(INK);b.setElevation(0);b.setBackground(filled?round(0xffe2d4c4,14):round(Color.TRANSPARENT,14));return b;}
   private void render(){
-    controls.clear();FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff5f1ec);
+    controls.clear();FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff6f3ee);
     OnboardingScreenLayout.apply(this,root);
     LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(28),dp(22),dp(28),dp(28));root.addView(card,new FrameLayout.LayoutParams(-1,-1));
     LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);header.setOrientation(LinearLayout.HORIZONTAL);

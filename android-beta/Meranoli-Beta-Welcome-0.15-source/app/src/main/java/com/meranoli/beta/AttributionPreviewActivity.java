@@ -30,7 +30,7 @@ public final class AttributionPreviewActivity extends Activity {
  @Override public void onCreate(Bundle saved){
   super.onCreate(saved);
   if(saved!=null){int choice=saved.getInt("choice",-1);if(AttributionChoice.isValid(choice))selected=choice;}
-  FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff5f1ec);
+  FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff6f3ee);
   OnboardingScreenLayout.apply(this,root);
   LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(28),dp(22),dp(28),dp(28));root.addView(body,new FrameLayout.LayoutParams(-1,-1));
   LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);body.addView(top,new LinearLayout.LayoutParams(-1,dp(48)));
