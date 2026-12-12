@@ -73,7 +73,7 @@ public final class QuestionnaireActivity extends Activity {
       option.setText(value);option.setTextSize(16);option.setTextColor(INK);option.setMinHeight(dp(48));option.setMinimumHeight(dp(48));option.setGravity(Gravity.CENTER_VERTICAL);option.setPadding(0,dp(4),0,dp(4));option.setButtonDrawable(circleSelector());option.setCompoundDrawablePadding(dp(9));
       if(step==0){
         int id=AttributionIcons.forChoice(i);
-        if(id!=0){Drawable icon=getDrawable(id).mutate();icon.setBounds(0,0,dp(20),dp(20));option.setCompoundDrawables(icon,null,null,null);}
+        if(id!=0){Drawable icon=getDrawable(id).mutate();icon.setBounds(0,0,dp(28),dp(28));option.setCompoundDrawables(icon,null,null,null);}
       }
       option.setChecked(answers.get(step).contains(value));controls.add(option);body.addView(option,new LinearLayout.LayoutParams(-1,-2));
       option.setOnCheckedChangeListener((button,checked)->{if(updating)return;Set<String> set=answers.get(step);
