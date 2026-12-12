@@ -102,7 +102,7 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout head=row();head.setPadding(0,0,0,d(10));
     head.addView(image("sample_profile.jpg",16),new LinearLayout.LayoutParams(d(32),d(32)));
     TextView who=strong(name,14,WHITE);who.setPadding(d(10),0,0,0);who.setOnClickListener(v->render("profile"));head.addView(who,new LinearLayout.LayoutParams(0,-2,1));
-    head.addView(chip("Follow",WHITE,0x00000000,WHITE,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(34)));
+    head.addView(chip("Follow",INK,BEIGE,0,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(34)));
     head.addView(icon(R.drawable.ph_dots_three,"More options",WHITE,0x00000000,()->info("Example profile, not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     card.addView(head);
     FrameLayout photo=new FrameLayout(this);photo.setBackground(shape(SURF,22,0));photo.setClipToOutline(true);photo.addView(image(asset,0),new FrameLayout.LayoutParams(-1,-1));
@@ -142,7 +142,7 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout creator=row();
     creator.addView(image("sample_profile.jpg",18),new LinearLayout.LayoutParams(d(36),d(36)));
     TextView who=strong("example.profile",14,PT);who.setPadding(d(10),0,d(10),0);who.setOnClickListener(v->render("profile"));creator.addView(who,new LinearLayout.LayoutParams(-2,-2));
-    creator.addView(chip("Follow",PT,0x00000000,PT,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(32)));
+    creator.addView(chip("Follow",INK,BEIGE,0,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(32)));
     left.addView(creator);
     space(left,10);
     left.addView(text("A quiet moment outdoors.",14,PT));
@@ -190,7 +190,7 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout actions=row();
     actions.addView(chip("Follow",INK,BEIGE,0,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(0,d(44),1));
     LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(0,d(44),1);mp.leftMargin=d(10);
-    actions.addView(chip("Message",WHITE,SURF,0,()->render("messages")),mp);
+    actions.addView(chip("Message",BEIGE,0x00000000,BEIGE,()->render("messages")),mp);
     details.addView(actions);
     space(details,14);
     LinearLayout tabs=row();
