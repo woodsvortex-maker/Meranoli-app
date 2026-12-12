@@ -114,6 +114,7 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout actions=row();actions.setPadding(0,d(2),0,0);
     actions.addView(icon(R.drawable.ph_heart,"Like",WHITE,0x00000000,()->info("Reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     actions.addView(icon(R.drawable.ph_chat_circle,"Comments",WHITE,0x00000000,this::comments),new LinearLayout.LayoutParams(d(48),d(48)));
+    actions.addView(icon(R.drawable.ph_repeat,"Repost",WHITE,0x00000000,()->info("Reposting is not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
     actions.addView(icon(R.drawable.ph_paper_plane_tilt,"Share",WHITE,0x00000000,()->info("Sharing is not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     actions.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
     actions.addView(icon(R.drawable.ph_bookmark_simple,"Save",WHITE,0x00000000,()->info("Saving is not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
