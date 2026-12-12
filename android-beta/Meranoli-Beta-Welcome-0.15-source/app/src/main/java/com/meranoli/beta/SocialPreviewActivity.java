@@ -111,13 +111,14 @@ public final class SocialPreviewActivity extends Activity {
     head.addView(chip("Follow",0xfff2f1ea,0xff060706,0,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(34)));
     head.addView(icon(R.drawable.ph_dots_three,"More options",WHITE,0x00000000,()->info("Example profile, not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     card.addView(head);
-    final int n=assets.length;final int pageW=getResources().getDisplayMetrics().widthPixels-d(32);
+    final int n=assets.length;final int[] pw={getResources().getDisplayMetrics().widthPixels-d(32)};
     FrameLayout photo=new FrameLayout(this);photo.setBackground(shape(SURF,22,0));photo.setClipToOutline(true);
     final HorizontalScrollView pager=new HorizontalScrollView(this);pager.setHorizontalScrollBarEnabled(false);pager.setOverScrollMode(View.OVER_SCROLL_NEVER);
     LinearLayout strip=row();
-    for(String a:assets)strip.addView(image(a,0),new LinearLayout.LayoutParams(pageW,-1));
+    for(String a:assets)strip.addView(image(a,0),new LinearLayout.LayoutParams(pw[0],-1));
     pager.addView(strip,new HorizontalScrollView.LayoutParams(-2,-1));
     photo.addView(pager,new FrameLayout.LayoutParams(-1,-1));
+    photo.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,orr,ob)->{int w=r-l;if(w>0&&w!=pw[0]){pw[0]=w;for(int i=0;i<strip.getChildCount();i++){android.view.ViewGroup.LayoutParams lp=strip.getChildAt(i).getLayoutParams();lp.width=w;strip.getChildAt(i).setLayoutParams(lp);}strip.requestLayout();pager.scrollTo(0,0);}});
     card.addView(photo,new LinearLayout.LayoutParams(-1,photoHeight));
     final TextView counter=strong("1/"+n,12,WHITE);counter.setPadding(d(10),d(4),d(10),d(4));counter.setBackground(shape(0x88060706,12,0));
     FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);cp.setMargins(0,d(12),d(12),0);
@@ -126,8 +127,8 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout dots=row();dots.setGravity(Gravity.CENTER);dots.setPadding(0,d(10),0,0);
     for(int i=0;i<n;i++){dotViews[i]=new View(this);dotViews[i].setBackground(shape(i==0?WHITE:0xff53463c,3,0));LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(d(6),d(6));if(i>0)dp.leftMargin=d(5);dots.addView(dotViews[i],dp);}
     if(n>1)card.addView(dots);
-    pager.setOnScrollChangeListener((v,x,y,ox,oy)->{int p=Math.min(n-1,Math.max(0,Math.round(x/(float)pageW)));counter.setText((p+1)+"/"+n);for(int i=0;i<n;i++)dotViews[i].setBackground(shape(i==p?WHITE:0xff53463c,3,0));});
-    pager.setOnTouchListener((v,e)->{if(e.getAction()==MotionEvent.ACTION_UP||e.getAction()==MotionEvent.ACTION_CANCEL){int p=Math.min(n-1,Math.max(0,Math.round(pager.getScrollX()/(float)pageW)));pager.smoothScrollTo(p*pageW,0);}return false;});
+    pager.setOnScrollChangeListener((v,x,y,ox,oy)->{int p=Math.min(n-1,Math.max(0,Math.round(x/(float)pw[0])));counter.setText((p+1)+"/"+n);for(int i=0;i<n;i++)dotViews[i].setBackground(shape(i==p?WHITE:0xff53463c,3,0));});
+    pager.setOnTouchListener((v,e)->{if(e.getAction()==MotionEvent.ACTION_UP||e.getAction()==MotionEvent.ACTION_CANCEL){int p=Math.min(n-1,Math.max(0,Math.round(pager.getScrollX()/(float)pw[0])));pager.smoothScrollTo(p*pw[0],0);}return false;});
     LinearLayout actions=row();actions.setPadding(0,d(2),0,0);
     actions.addView(icon(R.drawable.ph_heart,"Like",WHITE,0x00000000,()->info("Reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     actions.addView(icon(R.drawable.ph_chat_circle,"Comments",WHITE,0x00000000,this::comments),new LinearLayout.LayoutParams(d(48),d(48)));
