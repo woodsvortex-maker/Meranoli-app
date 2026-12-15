@@ -1,5 +1,7 @@
 package com.meranoli.beta;
 
+import com.airbnb.lottie.LottieAnimationView;
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.res.AssetManager;
@@ -39,18 +41,36 @@ public final class SocialPreviewActivity extends Activity {
   private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
   private TextView text(String t,int size,int color){TextView v=new TextView(this);v.setText(t);v.setTextColor(color);v.setTextSize(size);v.setGravity(Gravity.CENTER_VERTICAL);return v;}
   private TextView strong(String t,int size,int color){TextView v=text(t,size,color);v.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));return v;}
-  private TextView button(String t,int color,int fill,int stroke,Runnable action){TextView v=strong(t,14,color);v.setGravity(Gravity.CENTER);v.setPadding(d(14),0,d(14),0);v.setBackground(shape(fill,24,stroke));v.setMinHeight(d(44));v.setOnClickListener(w->action.run());return v;}
-  private ImageButton icon(int resource,String description,int tint,int fill,Runnable action){ImageButton v=new ImageButton(this);v.setImageResource(resource);v.setColorFilter(tint);v.setContentDescription(description);v.setScaleType(ImageView.ScaleType.CENTER_INSIDE);v.setPadding(d(12),d(12),d(12),d(12));v.setBackground(shape(fill,24,0));v.setOnClickListener(w->action.run());return v;}
+  private TextView button(String t,int color,int fill,int stroke,Runnable action){TextView v=strong(t,14,color);v.setGravity(Gravity.CENTER);v.setPadding(d(14),0,d(14),0);v.setBackground(shape(fill,24,stroke));v.setMinHeight(d(44));v.setOnClickListener(w->action.run());Motion.press(v);return v;}
+  private ImageButton icon(int resource,String description,int tint,int fill,Runnable action){ImageButton v=new ImageButton(this);v.setImageResource(resource);v.setColorFilter(tint);v.setContentDescription(description);v.setScaleType(ImageView.ScaleType.CENTER_INSIDE);v.setPadding(d(12),d(12),d(12),d(12));v.setBackground(shape(fill,24,0));v.setOnClickListener(w->action.run());Motion.press(v);return v;}
   private void info(String s){new android.app.AlertDialog.Builder(this).setTitle("Design preview").setMessage(s).setPositiveButton("OK",null).show();}
   private void space(LinearLayout l,int h){l.addView(new View(this),new LinearLayout.LayoutParams(1,d(h)));}
   private ImageView image(String asset,int radius){ImageView v=new ImageView(this);try(InputStream in=getAssets().open(asset)){v.setImageDrawable(Drawable.createFromStream(in,null));}catch(Exception e){v.setBackgroundColor(SURF);}v.setScaleType(ImageView.ScaleType.CENTER_CROP);if(radius>0){v.setBackground(shape(0xff292722,radius,0));v.setClipToOutline(true);}return v;}
+  /** Feed and reels action glyph: 28 dp inside a 48 dp hit area (was 24 dp). */
+  private ImageButton actionIcon(int resource,String description,int tint,int fill,Runnable action){
+    ImageButton v=icon(resource,description,tint,fill,action);v.setPadding(d(10),d(10),d(10),d(10));return v;
+  }
+  /** Save-style toggle: the icon changes colour and pops. Sample state only; nothing is saved. */
+  private ImageButton toggleIcon(int res,String desc,int offTint,int onTint){
+    final boolean[] on={false};
+    final ImageButton[] self=new ImageButton[1];
+    self[0]=actionIcon(res,desc,offTint,0x00000000,()->{on[0]=!on[0];self[0].setColorFilter(on[0]?onTint:offTint);Motion.pop(self[0]);});
+    return self[0];
+  }
+  /** Follow toggle: text and fill change, then the button pops. Sample state only. */
+  private TextView followToggle(int textColor,int bg,int stroke){
+    final boolean[] on={false};
+    final TextView[] self=new TextView[1];
+    self[0]=chip("Follow",textColor,bg,stroke,()->{on[0]=!on[0];self[0].setText(on[0]?"Following":"Follow");self[0].setBackground(shape(on[0]?0x33ffffff:bg,24,stroke));Motion.pop(self[0]);});
+    return self[0];
+  }
   private void render(String p){
     page=p;root=column();root.setBackgroundColor(BLACK);
     root.setOnApplyWindowInsetsListener((v,in)->{v.setPadding(in.getSystemWindowInsetLeft(),p.equals("messages")?0:in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in.consumeSystemWindowInsets();});
     body=column();root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
     if(p.equals("feed"))feed();else if(p.equals("reels"))reels();else if(p.equals("profile"))profile();else if(p.equals("messages"))messages();else if(p.equals("chat"))chat();else posts();
     if(!p.equals("chat"))root.addView(nav(),new LinearLayout.LayoutParams(-1,d(64)));
-    if(fadeInNext){fadeInNext=false;if(!reduceMotion()){body.setAlpha(0f);body.setTranslationY(d(12));body.animate().alpha(1f).translationY(0).setDuration(260).start();}}
+    fadeInNext=false;if(!reduceMotion()){body.setAlpha(0f);body.setTranslationY(d(12));body.animate().alpha(1f).translationY(0).setDuration(260).start();}
     if(p.equals("messages")){getWindow().setStatusBarColor(0xff53463c);View dv=getWindow().getDecorView();dv.setSystemUiVisibility(dv.getSystemUiVisibility()&~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);}else{AppTheme.applyWindow(this,BLACK);}Fonts.setContentView(this,root);
   }
   private View nav(){
@@ -67,7 +87,7 @@ public final class SocialPreviewActivity extends Activity {
       item.setContentDescription(names[i]+(active?", selected":""));item.setFocusable(true);
       ImageView symbol=new ImageView(this);symbol.setImageResource(active&&fills[i]!=0?fills[i]:icons[i]);symbol.setColorFilter(tint);symbol.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
       item.addView(symbol,new FrameLayout.LayoutParams(d(26),d(26),Gravity.CENTER));
-      if(p.isEmpty())item.setOnClickListener(v->info(names[idx]+" is not connected in this design preview."));else item.setOnClickListener(v->render(p));
+      if(p.isEmpty())item.setOnClickListener(v->info(names[idx]+" is not connected in this design preview."));else item.setOnClickListener(v->render(p));Motion.press(item);
       bar.addView(item,new LinearLayout.LayoutParams(0,d(54),1));
     }
     return bar;
@@ -118,7 +138,7 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout head=row();head.setPadding(0,0,0,d(10));
     head.addView(image("sample_profile.jpg",16),new LinearLayout.LayoutParams(d(32),d(32)));
     TextView who=strong(name,14,WHITE);who.setPadding(d(10),0,0,0);who.setOnClickListener(v->render("profile"));head.addView(who,new LinearLayout.LayoutParams(0,-2,1));
-    head.addView(chip("Follow",0xfff2f1ea,0xff060706,0,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(34)));
+    head.addView(followToggle(0xfff2f1ea,0xff060706,0),new LinearLayout.LayoutParams(-2,d(34)));
     head.addView(icon(R.drawable.ph_dots_three,"More options",WHITE,0x00000000,()->info("Example profile, not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     card.addView(head);
     final int n=assets.length;
@@ -134,6 +154,11 @@ public final class SocialPreviewActivity extends Activity {
         FrameLayout f=(FrameLayout)h.itemView;f.removeAllViews();f.addView(image(assets[pos],0),new FrameLayout.LayoutParams(-1,-1));}
     });
     photo.addView(pager,new FrameLayout.LayoutParams(-1,-1));
+    final boolean[] liked={false};
+    final LottieAnimationView likeHeart=Motion.heartView(this);
+    final LottieAnimationView big=bigHeart();
+    photo.addView(big,new FrameLayout.LayoutParams(d(120),d(120),Gravity.CENTER));
+    pager.setOnTouchListener(doubleTapLike(liked,likeHeart,big));
     card.addView(photo,new LinearLayout.LayoutParams(-1,photoHeight));
     final TextView counter=strong("1/"+n,12,WHITE);counter.setPadding(d(10),d(4),d(10),d(4));counter.setBackground(shape(0x88060706,12,0));
     FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);cp.setMargins(0,d(12),d(12),0);
@@ -143,15 +168,19 @@ public final class SocialPreviewActivity extends Activity {
     for(int i=0;i<n;i++){dotViews[i]=new View(this);dotViews[i].setBackground(shape(i==0?WHITE:0xff53463c,3,0));LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(d(6),d(6));if(i>0)dp.leftMargin=d(5);dots.addView(dotViews[i],dp);}
     if(n>1)card.addView(dots);
     pager.registerOnPageChangeCallback(new androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback(){
-      @Override public void onPageSelected(int p){counter.setText((p+1)+"/"+n);for(int i=0;i<n;i++)dotViews[i].setBackground(shape(i==p?WHITE:0xff53463c,3,0));}
+      @Override public void onPageSelected(int p){counter.setText((p+1)+"/"+n);for(int i=0;i<n;i++)dotViews[i].setBackground(shape(i==p?WHITE:0xff53463c,3,0));Motion.pop(dotViews[p]);}
     });
     LinearLayout actions=row();actions.setPadding(0,d(2),0,0);
-    actions.addView(icon(R.drawable.ph_heart,"Like",WHITE,0x00000000,()->info("Reactions are not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
-    actions.addView(icon(R.drawable.ph_chat_circle,"Comments",WHITE,0x00000000,this::comments),new LinearLayout.LayoutParams(d(48),d(48)));
-    actions.addView(icon(R.drawable.ph_repeat,"Repost",WHITE,0x00000000,()->info("Reposting is not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
-    actions.addView(icon(R.drawable.ph_paper_plane_tilt,"Share",WHITE,0x00000000,()->info("Sharing is not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    FrameLayout likeBox=new FrameLayout(this);likeBox.setPadding(d(10),d(10),d(10),d(10));likeBox.setContentDescription("Like");
+    likeBox.addView(likeHeart,new FrameLayout.LayoutParams(-1,-1));
+    likeBox.setOnClickListener(v->{liked[0]=!liked[0];Motion.heart(likeHeart,liked[0],true);});
+    Motion.press(likeBox);
+    actions.addView(likeBox,new LinearLayout.LayoutParams(d(48),d(48)));
+    actions.addView(actionIcon(R.drawable.ph_chat_circle,"Comments",WHITE,0x00000000,this::comments),new LinearLayout.LayoutParams(d(48),d(48)));
+    actions.addView(actionIcon(R.drawable.ph_repeat,"Repost",WHITE,0x00000000,()->info("Reposting is not connected in this design preview.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    actions.addView(actionIcon(R.drawable.ph_paper_plane_tilt,"Share",WHITE,0x00000000,()->info("Sharing is not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
     actions.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
-    actions.addView(icon(R.drawable.ph_bookmark_simple,"Save",WHITE,0x00000000,()->info("Saving is not connected.")),new LinearLayout.LayoutParams(d(48),d(48)));
+    actions.addView(toggleIcon(R.drawable.ph_bookmark_simple,"Save",WHITE,BEIGE),new LinearLayout.LayoutParams(d(48),d(48)));
     card.addView(actions);
     TextView likes=strong("1,204 likes",14,WHITE);likes.setPadding(d(12),d(4),0,0);card.addView(likes);
     android.text.SpannableString cs=new android.text.SpannableString(name+" "+caption);cs.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),0,name.length(),0);
@@ -159,6 +188,42 @@ public final class SocialPreviewActivity extends Activity {
     TextView all=text("View all 56 comments",13,MUTED);all.setPadding(d(12),d(6),0,0);all.setOnClickListener(v->comments());card.addView(all);
     TextView when=text("2 HOURS AGO",11,MUTED);when.setPadding(d(12),d(6),0,0);card.addView(when);
     return card;
+  }
+  /** Big heart for a double tap. Hidden at rest; fades out after the animation. */
+  private LottieAnimationView bigHeart(){
+    final LottieAnimationView big=Motion.heartView(this);
+    big.setVisibility(View.GONE);
+    big.addAnimatorListener(new android.animation.AnimatorListenerAdapter(){
+      @Override public void onAnimationEnd(android.animation.Animator a){big.animate().alpha(0f).setDuration(200).withEndAction(()->big.setVisibility(View.GONE)).start();}
+    });
+    return big;
+  }
+  /** Double tap likes (once) and plays the big heart. Single taps and scrolls pass through. */
+  private View.OnTouchListener doubleTapLike(final boolean[] liked,final LottieAnimationView rail,final LottieAnimationView big){
+    final android.view.GestureDetector gd=new android.view.GestureDetector(this,new android.view.GestureDetector.SimpleOnGestureListener(){
+      @Override public boolean onDown(android.view.MotionEvent e){return true;}
+      @Override public boolean onDoubleTap(android.view.MotionEvent e){
+        if(!liked[0]){liked[0]=true;Motion.heart(rail,true,true);}
+        if(!reduceMotion()){big.animate().cancel();big.setAlpha(1f);big.setVisibility(View.VISIBLE);big.setProgress(0f);big.playAnimation();}
+        return true;
+      }});
+    return (v,e)->{gd.onTouchEvent(e);return false;};
+  }
+  /** Sample typing state: the preview and "Typing" dots take turns. Nothing is sent or received. Reduce-motion: no fade. */
+  private void typingLoop(final View preview,final View typing,final View[] dots){
+    Motion.typingDots(dots);
+    if(reduceMotion()){preview.setAlpha(0f);typing.setAlpha(1f);return;}
+    final android.os.Handler h=new android.os.Handler(android.os.Looper.getMainLooper());
+    final boolean[] on={false};
+    final Runnable[] step=new Runnable[1];
+    step[0]=()->{
+      if(!typing.isAttachedToWindow()) return;
+      on[0]=!on[0];
+      preview.animate().alpha(on[0]?0f:1f).setDuration(200).start();
+      typing.animate().alpha(on[0]?1f:0f).setDuration(200).start();
+      h.postDelayed(step[0],on[0]?4000L:6000L);
+    };
+    h.postDelayed(step[0],1500L);
   }
   /** Feed reels card: sample still, labelled, opens the reels screen. Beta has no video; a debug-only test clip may play here. */
   private View reelsCard(int h){
@@ -179,7 +244,7 @@ public final class SocialPreviewActivity extends Activity {
     f.addView(play,new FrameLayout.LayoutParams(d(64),d(64),Gravity.CENTER));
     TextView label=strong("Sample reel",12,WHITE);label.setPadding(d(10),d(4),d(10),d(4));label.setBackground(shape(0x88060706,12,0));
     FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START);lp.setMargins(d(12),d(12),0,0);f.addView(label,lp);
-    f.setOnClickListener(v->render("reels"));
+    f.setOnClickListener(v->render("reels"));Motion.press(f);
     label.setOnClickListener(w->render("reels"));
     card.addView(f,new LinearLayout.LayoutParams(-1,h));
     TextView cap=text("Reels are sample stills in Beta. Tap to open.",13,MUTED);cap.setPadding(d(12),d(8),d(12),0);card.addView(cap);
@@ -192,6 +257,11 @@ public final class SocialPreviewActivity extends Activity {
     f.addView(image("sample_forest.jpg",0),new FrameLayout.LayoutParams(-1,-1));
     View shade=new View(this);shade.setBackground(fade());f.addView(shade,new FrameLayout.LayoutParams(-1,-1));
     LinearLayout over=column();over.setPadding(d(14),d(12),d(14),d(14));f.addView(over,new FrameLayout.LayoutParams(-1,-1));
+    final boolean[] reelLiked={false};
+    final LottieAnimationView railHeart=Motion.heartView(this);
+    final LottieAnimationView reelBig=bigHeart();
+    f.addView(reelBig,new FrameLayout.LayoutParams(d(120),d(120),Gravity.CENTER));
+    f.setOnTouchListener(doubleTapLike(reelLiked,railHeart,reelBig));
     LinearLayout top=row();
     top.addView(icon(R.drawable.ph_plus_square,"Create, not connected",PT,0x00000000,()->info("Creating reels is not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
     TextView label=strong("Reels",18,PT);label.setGravity(Gravity.CENTER);top.addView(label,new LinearLayout.LayoutParams(0,d(44),1));
@@ -203,7 +273,7 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout creator=row();
     creator.addView(image("sample_profile.jpg",18),new LinearLayout.LayoutParams(d(36),d(36)));
     TextView who=strong("example.profile",14,PT);who.setPadding(d(10),0,d(10),0);who.setOnClickListener(v->render("profile"));creator.addView(who,new LinearLayout.LayoutParams(-2,-2));
-    creator.addView(chip("Follow",0xfff2f1ea,0xff060706,0,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(-2,d(32)));
+    creator.addView(followToggle(0xfff2f1ea,0xff060706,0),new LinearLayout.LayoutParams(-2,d(32)));
     left.addView(creator);
     space(left,10);
     left.addView(text("A quiet moment outdoors.",14,PT));
@@ -215,7 +285,15 @@ public final class SocialPreviewActivity extends Activity {
     for(String[] ac:acts){
       int res=ac[0].equals("ph_heart")?R.drawable.ph_heart:ac[0].equals("ph_chat_circle")?R.drawable.ph_chat_circle:ac[0].equals("ph_paper_plane_tilt")?R.drawable.ph_paper_plane_tilt:ac[0].equals("ph_bookmark_simple")?R.drawable.ph_bookmark_simple:R.drawable.ph_dots_three;
       Runnable act=ac[2].equals("Comments")?this::comments:()->info(ac[2]+" is not connected in this design preview.");
-      right.addView(icon(res,ac[2],PT,0x00000000,act),new LinearLayout.LayoutParams(d(48),d(48)));
+      if(ac[0].equals("ph_heart")){
+        FrameLayout hb=new FrameLayout(this);hb.setPadding(d(10),d(10),d(10),d(10));hb.setContentDescription("Like");
+        hb.addView(railHeart,new FrameLayout.LayoutParams(-1,-1));
+        hb.setOnClickListener(v->{reelLiked[0]=!reelLiked[0];Motion.heart(railHeart,reelLiked[0],true);});
+        Motion.press(hb);
+        right.addView(hb,new LinearLayout.LayoutParams(d(48),d(48)));
+      }else if(ac[2].equals("Save")){
+        right.addView(toggleIcon(res,ac[2],PT,BEIGE),new LinearLayout.LayoutParams(d(48),d(48)));
+      }else right.addView(actionIcon(res,ac[2],PT,0x00000000,act),new LinearLayout.LayoutParams(d(48),d(48)));
       if(!ac[1].isEmpty()){TextView c=text(ac[1],12,PT);c.setGravity(Gravity.CENTER);right.addView(c);}
     }
     bottom.addView(right,new LinearLayout.LayoutParams(-2,-2));
@@ -249,7 +327,7 @@ public final class SocialPreviewActivity extends Activity {
     details.addView(stats);
     space(details,16);
     LinearLayout actions=row();
-    actions.addView(chip("Follow",0xfff2f1ea,0xff060706,0,()->info("Following is not connected in this design preview.")),new LinearLayout.LayoutParams(0,d(44),1));
+    actions.addView(followToggle(0xfff2f1ea,0xff060706,0),new LinearLayout.LayoutParams(0,d(44),1));
     LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(0,d(44),1);mp.leftMargin=d(10);
     actions.addView(chip("Message",0xff181613,BEIGE,0,()->render("messages")),mp);
     details.addView(actions);
@@ -260,7 +338,7 @@ public final class SocialPreviewActivity extends Activity {
     for(int i=0;i<3;i++){
       final int idx=i;
       ImageView t=new ImageView(this);t.setImageResource(tabIcons[i]);t.setColorFilter(i==0?WHITE:MUTED);t.setPadding(d(10),d(10),d(10),d(10));t.setContentDescription(tabNames[i]);
-      t.setOnClickListener(v->info(tabNames[idx]+" is not connected in this design preview."));
+      t.setOnClickListener(v->{Motion.pop(v);info(tabNames[idx]+" is not connected in this design preview.");});
       LinearLayout cell=column();cell.setGravity(Gravity.CENTER);cell.addView(t,new LinearLayout.LayoutParams(d(48),d(48)));
       View line=new View(this);line.setBackgroundColor(i==0?WHITE:0x00000000);cell.addView(line,new LinearLayout.LayoutParams(d(48),d(2)));
       tabs.addView(cell,new LinearLayout.LayoutParams(0,-2,1));
@@ -331,16 +409,25 @@ public final class SocialPreviewActivity extends Activity {
     for(int i=0;i<5;i++){
       LinearLayout row=row();row.setPadding(0,d(10),0,d(10));row.setFocusable(true);row.setContentDescription(names[i]);
       FrameLayout avatar=new FrameLayout(this);avatar.addView(image(pics[i],26),new FrameLayout.LayoutParams(d(54),d(54)));
-      if(online[i]){View dot=new View(this);dot.setBackground(shape(BEIGE,6,BLACK));avatar.addView(dot,new FrameLayout.LayoutParams(d(14),d(14),Gravity.BOTTOM|Gravity.END));}
+      if(online[i]){View dot=new View(this);dot.setBackground(shape(0xff22c55e,6,BLACK));avatar.addView(dot,new FrameLayout.LayoutParams(d(14),d(14),Gravity.BOTTOM|Gravity.END));}
       row.addView(avatar,new LinearLayout.LayoutParams(d(54),d(54)));
       LinearLayout mid=column();mid.setPadding(d(14),0,d(8),0);
       TextView nm=strong(names[i],16,WHITE);mid.addView(nm);
-      TextView pv=text(last[i],14,unread[i]?WHITE:MUTED);pv.setMaxLines(1);mid.addView(pv);
+      TextView pv=text(last[i],14,unread[i]?WHITE:MUTED);pv.setMaxLines(1);
+      if(i==1){
+        FrameLayout pvWrap=new FrameLayout(this);pvWrap.addView(pv,new FrameLayout.LayoutParams(-1,-2));
+        LinearLayout tl=row();tl.addView(text("Typing",14,BEIGE));
+        View[] tdots=new View[3];
+        for(int k=0;k<3;k++){tdots[k]=new View(this);tdots[k].setBackground(shape(BEIGE,3,0));LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(d(5),d(5));tp.leftMargin=d(k==0?6:3);tl.addView(tdots[k],tp);}
+        tl.setAlpha(0f);pvWrap.addView(tl,new FrameLayout.LayoutParams(-2,-2));
+        mid.addView(pvWrap,new LinearLayout.LayoutParams(-1,-2));
+        typingLoop(pv,tl,tdots);
+      }else mid.addView(pv);
       row.addView(mid,new LinearLayout.LayoutParams(0,-2,1));
       LinearLayout end=column();end.setGravity(Gravity.END);end.setMinimumWidth(d(72));TextView tt=text(times[i],12,MUTED);tt.setSingleLine(true);end.addView(tt);
       if(unread[i]){View dot=new View(this);dot.setBackground(shape(BEIGE,5,0));end.addView(dot,new LinearLayout.LayoutParams(d(10),d(10)));}
       row.addView(end,new LinearLayout.LayoutParams(-2,-2));
-      row.setOnClickListener(v->render("chat"));
+      row.setOnClickListener(v->render("chat"));Motion.press(row);
       list.addView(row,new LinearLayout.LayoutParams(-1,-2));
     }
     wrap.addView(list,new LinearLayout.LayoutParams(-1,-2));
