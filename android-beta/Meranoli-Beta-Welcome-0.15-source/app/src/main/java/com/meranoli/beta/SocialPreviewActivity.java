@@ -48,7 +48,7 @@ public final class SocialPreviewActivity extends Activity {
   private ImageView image(String asset,int radius){ImageView v=new ImageView(this);try(InputStream in=getAssets().open(asset)){v.setImageDrawable(Drawable.createFromStream(in,null));}catch(Exception e){v.setBackgroundColor(SURF);}v.setScaleType(ImageView.ScaleType.CENTER_CROP);if(radius>0){v.setBackground(shape(0xff292722,radius,0));v.setClipToOutline(true);}return v;}
   /** Feed and reels action glyph: 28 dp inside a 48 dp hit area (was 24 dp). */
   private ImageButton actionIcon(int resource,String description,int tint,int fill,Runnable action){
-    ImageButton v=icon(resource,description,tint,fill,action);v.setPadding(d(10),d(10),d(10),d(10));return v;
+    ImageButton v=icon(resource,description,tint,fill,action);v.setPadding(d(8),d(8),d(8),d(8));return v;
   }
   /** Save-style toggle: the icon changes colour and pops. Sample state only; nothing is saved. */
   private ImageButton toggleIcon(int res,String desc,int offTint,int onTint){
@@ -87,7 +87,7 @@ public final class SocialPreviewActivity extends Activity {
       item.setContentDescription(names[i]+(active?", selected":""));item.setFocusable(true);
       ImageView symbol=new ImageView(this);symbol.setImageResource(active&&fills[i]!=0?fills[i]:icons[i]);symbol.setColorFilter(tint);symbol.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
       item.addView(symbol,new FrameLayout.LayoutParams(d(26),d(26),Gravity.CENTER));
-      if(p.isEmpty())item.setOnClickListener(v->info(names[idx]+" is not connected in this design preview."));else item.setOnClickListener(v->render(p));Motion.press(item);
+      if(p.isEmpty())item.setOnClickListener(v->info(names[idx]+" is not connected in this design preview."));else item.setOnClickListener(v->render(p));Motion.press(item);if(active)Motion.pop(item);
       bar.addView(item,new LinearLayout.LayoutParams(0,d(54),1));
     }
     return bar;
@@ -158,7 +158,10 @@ public final class SocialPreviewActivity extends Activity {
     final LottieAnimationView likeHeart=Motion.heartView(this);
     final LottieAnimationView big=bigHeart();
     photo.addView(big,new FrameLayout.LayoutParams(d(120),d(120),Gravity.CENTER));
-    pager.setOnTouchListener(doubleTapLike(liked,likeHeart,big));
+    pager.setClickable(true);
+    final TextView[] likesRef=new TextView[1];
+    Runnable bumpLikes=()->{if(likesRef[0]!=null){likesRef[0].setText(liked[0]?"1,205 likes":"1,204 likes");Motion.pop(likesRef[0]);}};
+    pager.setOnTouchListener(doubleTapLike(liked,likeHeart,big,bumpLikes));
     card.addView(photo,new LinearLayout.LayoutParams(-1,photoHeight));
     final TextView counter=strong("1/"+n,12,WHITE);counter.setPadding(d(10),d(4),d(10),d(4));counter.setBackground(shape(0x88060706,12,0));
     FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);cp.setMargins(0,d(12),d(12),0);
@@ -171,9 +174,9 @@ public final class SocialPreviewActivity extends Activity {
       @Override public void onPageSelected(int p){counter.setText((p+1)+"/"+n);for(int i=0;i<n;i++)dotViews[i].setBackground(shape(i==p?WHITE:0xff53463c,3,0));Motion.pop(dotViews[p]);}
     });
     LinearLayout actions=row();actions.setPadding(0,d(2),0,0);
-    FrameLayout likeBox=new FrameLayout(this);likeBox.setPadding(d(10),d(10),d(10),d(10));likeBox.setContentDescription("Like");
+    FrameLayout likeBox=new FrameLayout(this);likeBox.setPadding(d(8),d(8),d(8),d(8));likeBox.setContentDescription("Like");
     likeBox.addView(likeHeart,new FrameLayout.LayoutParams(-1,-1));
-    likeBox.setOnClickListener(v->{liked[0]=!liked[0];Motion.heart(likeHeart,liked[0],true);});
+    likeBox.setOnClickListener(v->{liked[0]=!liked[0];Motion.heart(likeHeart,liked[0],true);bumpLikes.run();});
     Motion.press(likeBox);
     actions.addView(likeBox,new LinearLayout.LayoutParams(d(48),d(48)));
     actions.addView(actionIcon(R.drawable.ph_chat_circle,"Comments",WHITE,0x00000000,this::comments),new LinearLayout.LayoutParams(d(48),d(48)));
@@ -183,6 +186,7 @@ public final class SocialPreviewActivity extends Activity {
     actions.addView(toggleIcon(R.drawable.ph_bookmark_simple,"Save",WHITE,BEIGE),new LinearLayout.LayoutParams(d(48),d(48)));
     card.addView(actions);
     TextView likes=strong("1,204 likes",14,WHITE);likes.setPadding(d(12),d(4),0,0);card.addView(likes);
+    likesRef[0]=likes;
     android.text.SpannableString cs=new android.text.SpannableString(name+" "+caption);cs.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),0,name.length(),0);
     TextView cap=text("",14,WHITE);cap.setText(cs);cap.setPadding(d(12),d(4),d(12),0);card.addView(cap);
     TextView all=text("View all 56 comments",13,MUTED);all.setPadding(d(12),d(6),0,0);all.setOnClickListener(v->comments());card.addView(all);
@@ -199,11 +203,11 @@ public final class SocialPreviewActivity extends Activity {
     return big;
   }
   /** Double tap likes (once) and plays the big heart. Single taps and scrolls pass through. */
-  private View.OnTouchListener doubleTapLike(final boolean[] liked,final LottieAnimationView rail,final LottieAnimationView big){
+  private View.OnTouchListener doubleTapLike(final boolean[] liked,final LottieAnimationView rail,final LottieAnimationView big,final Runnable onLike){
     final android.view.GestureDetector gd=new android.view.GestureDetector(this,new android.view.GestureDetector.SimpleOnGestureListener(){
       @Override public boolean onDown(android.view.MotionEvent e){return true;}
       @Override public boolean onDoubleTap(android.view.MotionEvent e){
-        if(!liked[0]){liked[0]=true;Motion.heart(rail,true,true);}
+        if(!liked[0]){liked[0]=true;Motion.heart(rail,true,true);onLike.run();}
         if(!reduceMotion()){big.animate().cancel();big.setAlpha(1f);big.setVisibility(View.VISIBLE);big.setProgress(0f);big.playAnimation();}
         return true;
       }});
@@ -261,11 +265,13 @@ public final class SocialPreviewActivity extends Activity {
     final LottieAnimationView railHeart=Motion.heartView(this);
     final LottieAnimationView reelBig=bigHeart();
     f.addView(reelBig,new FrameLayout.LayoutParams(d(120),d(120),Gravity.CENTER));
-    f.setOnTouchListener(doubleTapLike(reelLiked,railHeart,reelBig));
+    f.setClickable(true);
+    final TextView[] reelCount=new TextView[1];
+    f.setOnTouchListener(doubleTapLike(reelLiked,railHeart,reelBig,()->{if(reelCount[0]!=null)Motion.pop(reelCount[0]);}));
     LinearLayout top=row();
-    top.addView(icon(R.drawable.ph_plus_square,"Create, not connected",PT,0x00000000,()->info("Creating reels is not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
+    top.addView(actionIcon(R.drawable.ph_plus_square,"Create, not connected",PT,0x00000000,()->info("Creating reels is not connected in this design preview.")),new LinearLayout.LayoutParams(d(44),d(44)));
     TextView label=strong("Reels",18,PT);label.setGravity(Gravity.CENTER);top.addView(label,new LinearLayout.LayoutParams(0,d(44),1));
-    top.addView(icon(R.drawable.ph_speaker_high,"Sound, still image",PT,0x00000000,()->info("These reels are still sample images, not video.")),new LinearLayout.LayoutParams(d(44),d(44)));
+    top.addView(actionIcon(R.drawable.ph_speaker_high,"Sound, still image",PT,0x00000000,()->info("These reels are still sample images, not video.")),new LinearLayout.LayoutParams(d(44),d(44)));
     over.addView(top);
     over.addView(new View(this),new LinearLayout.LayoutParams(1,0,1));
     LinearLayout bottom=row();bottom.setGravity(Gravity.BOTTOM);
@@ -286,15 +292,15 @@ public final class SocialPreviewActivity extends Activity {
       int res=ac[0].equals("ph_heart")?R.drawable.ph_heart:ac[0].equals("ph_chat_circle")?R.drawable.ph_chat_circle:ac[0].equals("ph_paper_plane_tilt")?R.drawable.ph_paper_plane_tilt:ac[0].equals("ph_bookmark_simple")?R.drawable.ph_bookmark_simple:R.drawable.ph_dots_three;
       Runnable act=ac[2].equals("Comments")?this::comments:()->info(ac[2]+" is not connected in this design preview.");
       if(ac[0].equals("ph_heart")){
-        FrameLayout hb=new FrameLayout(this);hb.setPadding(d(10),d(10),d(10),d(10));hb.setContentDescription("Like");
+        FrameLayout hb=new FrameLayout(this);hb.setPadding(d(8),d(8),d(8),d(8));hb.setContentDescription("Like");
         hb.addView(railHeart,new FrameLayout.LayoutParams(-1,-1));
-        hb.setOnClickListener(v->{reelLiked[0]=!reelLiked[0];Motion.heart(railHeart,reelLiked[0],true);});
+        hb.setOnClickListener(v->{reelLiked[0]=!reelLiked[0];Motion.heart(railHeart,reelLiked[0],true);if(reelCount[0]!=null)Motion.pop(reelCount[0]);});
         Motion.press(hb);
         right.addView(hb,new LinearLayout.LayoutParams(d(48),d(48)));
       }else if(ac[2].equals("Save")){
         right.addView(toggleIcon(res,ac[2],PT,BEIGE),new LinearLayout.LayoutParams(d(48),d(48)));
       }else right.addView(actionIcon(res,ac[2],PT,0x00000000,act),new LinearLayout.LayoutParams(d(48),d(48)));
-      if(!ac[1].isEmpty()){TextView c=text(ac[1],12,PT);c.setGravity(Gravity.CENTER);right.addView(c);}
+      if(!ac[1].isEmpty()){TextView c=text(ac[1],12,PT);c.setGravity(Gravity.CENTER);right.addView(c);if(ac[0].equals("ph_heart"))reelCount[0]=c;}
     }
     bottom.addView(right,new LinearLayout.LayoutParams(-2,-2));
     over.addView(bottom);
