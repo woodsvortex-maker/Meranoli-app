@@ -57,11 +57,18 @@ public final class SocialPreviewActivity extends Activity {
     self[0]=actionIcon(res,desc,offTint,0x00000000,()->{on[0]=!on[0];self[0].setColorFilter(on[0]?onTint:offTint);Motion.pop(self[0]);});
     return self[0];
   }
-  /** Follow toggle: text and fill change, then the button pops. Sample state only. */
+  /** Follow toggle. Follow: dark pill with a light outline. Following: solid light pill, dark text. Always visible on the card; pops on change. Sample state only. */
   private TextView followToggle(int textColor,int bg,int stroke){
     final boolean[] on={false};
     final TextView[] self=new TextView[1];
-    self[0]=chip("Follow",textColor,bg,stroke,()->{on[0]=!on[0];self[0].setText(on[0]?"Following":"Follow");self[0].setBackground(shape(on[0]?0x33ffffff:bg,24,stroke));Motion.pop(self[0]);});
+    self[0]=chip("Follow",0xfff2f1ea,0xff060706,0x66F2F1EA,()->{
+      on[0]=!on[0];
+      self[0].setText(on[0]?"Following":"Follow");
+      self[0].setTextColor(on[0]?0xff060706:0xfff2f1ea);
+      self[0].setBackground(on[0]?shape(0xfff2f1ea,24,0):shape(0xff060706,24,0x66F2F1EA));
+      Motion.pop(self[0]);
+    });
+    self[0].setMinWidth(d(104));self[0].setGravity(Gravity.CENTER);
     return self[0];
   }
   private void render(String p){
