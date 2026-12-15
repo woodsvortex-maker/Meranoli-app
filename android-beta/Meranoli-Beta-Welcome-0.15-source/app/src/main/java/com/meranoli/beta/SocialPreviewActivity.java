@@ -179,7 +179,7 @@ public final class SocialPreviewActivity extends Activity {
     Runnable bumpLikes=()->{if(likesRef[0]!=null){likesRef[0].setText(liked[0]?"1,205 likes":"1,204 likes");Motion.pop(likesRef[0]);}};
     pager.setOnTouchListener(doubleTapLike(liked,likeHeart,big,bumpLikes));
     card.addView(photo,new LinearLayout.LayoutParams(-1,photoHeight));
-    final TextView counter=strong("1/"+n,12,WHITE);counter.setPadding(d(10),d(4),d(10),d(4));counter.setBackground(shape(0x88060706,12,0));
+    final TextView counter=strong("1/"+n,13,0xffffffff);counter.setPadding(d(10),d(4),d(10),d(4));counter.setBackground(shape(0xf2060706,12,0x80F2F1EA));
     FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);cp.setMargins(0,d(12),d(12),0);
     if(n>1)photo.addView(counter,cp);
     final View[] dotViews=new View[n];
