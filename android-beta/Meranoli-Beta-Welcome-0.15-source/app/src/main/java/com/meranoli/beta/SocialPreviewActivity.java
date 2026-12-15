@@ -184,10 +184,10 @@ public final class SocialPreviewActivity extends Activity {
     if(n>1)photo.addView(counter,cp);
     final View[] dotViews=new View[n];
     LinearLayout dots=row();dots.setGravity(Gravity.CENTER);dots.setPadding(0,d(10),0,0);
-    for(int i=0;i<n;i++){dotViews[i]=new View(this);dotViews[i].setBackground(shape(i==0?WHITE:0xff53463c,3,0));LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(d(6),d(6));if(i>0)dp.leftMargin=d(5);dots.addView(dotViews[i],dp);}
+    for(int i=0;i<n;i++){dotViews[i]=new View(this);dotViews[i].setBackground(shape(i==0?WHITE:MUTED,4,0));LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(d(7),d(7));if(i>0)dp.leftMargin=d(5);dots.addView(dotViews[i],dp);}
     if(n>1)card.addView(dots);
     pager.registerOnPageChangeCallback(new androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback(){
-      @Override public void onPageSelected(int p){counter.setText((p+1)+"/"+n);for(int i=0;i<n;i++)dotViews[i].setBackground(shape(i==p?WHITE:0xff53463c,3,0));Motion.pop(dotViews[p]);}
+      @Override public void onPageSelected(int p){counter.setText((p+1)+"/"+n);for(int i=0;i<n;i++)dotViews[i].setBackground(shape(i==p?WHITE:MUTED,4,0));Motion.pop(dotViews[p]);}
     });
     LinearLayout actions=row();actions.setPadding(0,d(2),0,0);
     FrameLayout likeBox=new FrameLayout(this);likeBox.setPadding(d(8),d(8),d(8),d(8));likeBox.setContentDescription("Like");
