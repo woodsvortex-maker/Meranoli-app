@@ -36,6 +36,15 @@ public final class SocialPreviewActivity extends Activity {
   @Override public void onCreate(Bundle s){super.onCreate(s);loadPalette();AppTheme.applyWindow(this,BLACK);if(s!=null)page=s.getString("page","feed");render(page);}
   @Override protected void onSaveInstanceState(Bundle b){b.putString("page",page);super.onSaveInstanceState(b);}
   private GradientDrawable shape(int c,int r,int border){GradientDrawable b=new GradientDrawable();b.setColor(c);b.setCornerRadius(d(r));if(border!=0)b.setStroke(d(1),border);return b;}
+  /** Feed story ring: 3 dp Hearth sweep gradient with a 3 dp inner black gap. Not beige. */
+  private Drawable storyRing(){
+    int[] hearth={0xffFFD700,0xffFF5C00,0xffFF4500,0xff800020,0xff9E4406,0xffFFD700};
+    GradientDrawable sweep=new GradientDrawable();sweep.setShape(GradientDrawable.OVAL);sweep.setGradientType(GradientDrawable.SWEEP_GRADIENT);sweep.setGradientCenter(0.5f,0.5f);sweep.setColors(hearth);
+    GradientDrawable gap=new GradientDrawable();gap.setShape(GradientDrawable.OVAL);gap.setColor(BLACK);
+    android.graphics.drawable.LayerDrawable ld=new android.graphics.drawable.LayerDrawable(new Drawable[]{sweep,gap});
+    ld.setLayerInset(1,d(3),d(3),d(3),d(3));
+    return ld;
+  }
   private GradientDrawable fade(){return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x22000000,0x00000000,0x15000000,0xdd000000});}
   private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
   private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
@@ -124,8 +133,8 @@ public final class SocialPreviewActivity extends Activity {
     LinearLayout stories=row();String[] names={"Irma","Amanda","Luiz","Nina","Izza"};String[] pics={"sample_profile.jpg","sample_feed.jpg","sample_forest.jpg","sample_profile.jpg","sample_feed.jpg"};
     for(int i=0;i<5;i++){
       LinearLayout item=column();item.setGravity(Gravity.CENTER);
-      FrameLayout ring=new FrameLayout(this);ring.setBackground(shape(0,34,BEIGE));ring.addView(image(pics[i],30),new FrameLayout.LayoutParams(d(60),d(60),Gravity.CENTER));
-      if(i==4){TextView live=strong("LIVE",9,INK);live.setPadding(d(6),d(1),d(6),d(1));live.setBackground(shape(BEIGE,8,0));ring.addView(live,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));}
+      FrameLayout ring=new FrameLayout(this);ring.setBackground(storyRing());ring.addView(image(pics[i],29),new FrameLayout.LayoutParams(d(58),d(58),Gravity.CENTER));
+      if(i==4){TextView live=strong("LIVE",9,INK);live.setPadding(d(6),d(1),d(6),d(1));live.setBackground(shape(0xffF4A77B,8,0));ring.addView(live,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));}
       item.addView(ring,new LinearLayout.LayoutParams(d(68),d(68)));
       TextView label=text(names[i],12,WHITE);label.setGravity(Gravity.CENTER);item.addView(label);
       item.setOnClickListener(v->info("Stories are not connected in this design preview."));
